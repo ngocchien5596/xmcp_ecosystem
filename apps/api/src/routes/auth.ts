@@ -99,6 +99,7 @@ router.post('/login', async (req, res, next) => {
                     fullName: employee.fullName,
                     email: employee.email,
                     role: employee.account.role,
+                    secretCode: employee.account.secretCode,
                     department: employee.department.name,
                     position: employee.position.name,
                 },
@@ -156,6 +157,41 @@ router.post('/change-password', authenticate, async (req: AuthRequest, res, next
         res.json({
             success: true,
             message: 'Đổi mật khẩu thành công',
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+
+
+// POST /api/auth/secret-code
+router.post('/secret-code', authenticate, async (req: AuthRequest, res, next) => {
+    try {
+        const { secretCode } = req.body;
+        if (!secretCode) {
+            return res.status(400).json({
+                success: false,
+                error: { message: 'Mã bí mật không được để trống', code: 'VALIDATION_ERROR' },
+            });
+        }
+
+        const account = await prisma.account.findUnique({
+            where: { id: req.user!.id },
+        });
+
+        if (!account) {
+            return res.status(404).json({ success: false, error: { message: 'Tài khoản không tồn tại' } });
+        }
+
+        await prisma.account.update({
+            where: { id: account.id },
+            data: { secretCode },
+        });
+
+        res.json({
+            success: true,
+            message: 'Cập nhật mã bí mật thành công',
         });
     } catch (error) {
         next(error);

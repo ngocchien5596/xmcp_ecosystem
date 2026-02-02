@@ -74,7 +74,7 @@ model Account {
   employee            Employee  @relation(fields: [employeeId], references: [id])
   employeeId          String    @unique
   passwordHash        String
-  secretCode          String    @db.VarChar(6)
+  secretCode          String    @db.VarChar(50)
   role                Role      @default(EMPLOYEE)
   isActive            Boolean   @default(true)
   lastLogin           DateTime?
