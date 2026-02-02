@@ -31,6 +31,12 @@ export const useAuthStore = create<AuthStore>()(
 
                 try {
                     const { token, user } = await authApi.login({ employeeCode, password });
+
+                    // Sync with api.ts expectation
+                    if (typeof window !== 'undefined') {
+                        localStorage.setItem('token', token);
+                    }
+
                     set({
                         user,
                         token,
@@ -46,6 +52,11 @@ export const useAuthStore = create<AuthStore>()(
             },
 
             logout: () => {
+                // Sync with api.ts expectation
+                if (typeof window !== 'undefined') {
+                    localStorage.removeItem('token');
+                }
+
                 set({
                     user: null,
                     token: null,

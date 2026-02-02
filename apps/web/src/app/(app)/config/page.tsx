@@ -1,7 +1,19 @@
 'use client';
 
-import React from 'react';
-
+import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
+import {
+    useSystemConfig,
+    useUpdateSystemConfig,
+    useDepartments,
+    usePositions,
+    useCreateDepartment,
+    useCreatePosition,
+    useUpdateDepartment,
+    useUpdatePosition,
+    useDeleteDepartment,
+    useDeletePosition
+} from '@/features/system';
 // --- Inline SVGs ---
 
 const DollarIcon = () => (
@@ -67,23 +79,121 @@ const TrashIcon = () => (
     </svg>
 );
 
-// --- Mock Data ---
-
-const DEPARTMENTS = [
-    { code: 'IT01', name: 'P. Công nghệ thông tin' },
-    { code: 'KT02', name: 'P. Kế toán' },
-    { code: 'NS03', name: 'P. Nhân sự' },
-];
-
-const ROLES = [
-    { code: 'GD', name: 'Giám đốc' },
-    { code: 'TP', name: 'Trưởng phòng' },
-    { code: 'NV', name: 'Nhân viên' },
-];
+const SaveIcon = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+        <polyline points="17 21 17 13 7 13 7 21" />
+        <polyline points="7 3 7 8 15 8" />
+    </svg>
+);
 
 // --- Component ---
 
 export default function SystemConfigContent() {
+    const { data: config, isLoading } = useSystemConfig();
+    const updateConfig = useUpdateSystemConfig();
+
+    const { data: departments } = useDepartments();
+    const { data: positions } = usePositions();
+
+    const createDept = useCreateDepartment();
+    const deleteDept = useDeleteDepartment();
+
+    const createPos = useCreatePosition();
+    const deletePos = useDeletePosition();
+    const updateDept = useUpdateDepartment();
+    const updatePos = useUpdatePosition();
+
+    // Local state for inputs
+    const [price, setPrice] = useState<string>('');
+    const [cutOffHour, setCutOffHour] = useState<string>('');
+    const [isSaving, setIsSaving] = useState(false);
+
+    // Modal State
+    const [activeModal, setActiveModal] = useState<'dept' | 'pos' | null>(null);
+    const [newItemName, setNewItemName] = useState('');
+    const [editingId, setEditingId] = useState<string | null>(null);
+
+    // Sync local state when data loads
+    useEffect(() => {
+        if (config) {
+            setPrice(config['MEAL_PRICE'] || '0');
+            setCutOffHour(config['CUT_OFF_HOUR'] || '16');
+        }
+    }, [config]);
+
+    const handleSaveConfig = async (key: string, value: string) => {
+        if (!key) return;
+        setIsSaving(true);
+        try {
+            await updateConfig.mutateAsync({ key, value });
+            toast.success('Lưu cấu hình thành công!');
+        } catch (error: any) {
+            console.error('Failed to save config:', error);
+            const msg = error?.response?.data?.error?.message || error?.message || 'Lỗi không xác định';
+            toast.error(`Không thể lưu cấu hình: ${msg}`);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleSaveItem = async () => {
+        if (!newItemName.trim()) return;
+        try {
+            if (activeModal === 'dept') {
+                if (editingId) {
+                    await updateDept.mutateAsync({ id: editingId, name: newItemName });
+                } else {
+                    await createDept.mutateAsync(newItemName);
+                }
+            } else if (activeModal === 'pos') {
+                if (editingId) {
+                    await updatePos.mutateAsync({ id: editingId, name: newItemName });
+                } else {
+                    await createPos.mutateAsync(newItemName);
+                }
+            }
+            setNewItemName('');
+            setEditingId(null);
+            setActiveModal(null);
+            toast.success(editingId ? 'Cập nhật thành công!' : 'Thêm mới thành công!');
+        } catch (error: any) {
+            const msg = error?.response?.data?.error?.message || error?.message || 'Vui lòng thử lại sau';
+            toast.error(`Thao tác thất bại: ${msg}`);
+        }
+    };
+
+    const openCreateModal = (type: 'dept' | 'pos') => {
+        setActiveModal(type);
+        setEditingId(null);
+        setNewItemName('');
+    };
+
+    const openEditModal = (type: 'dept' | 'pos', item: { id: string, name: string }) => {
+        setActiveModal(type);
+        setEditingId(item.id);
+        setNewItemName(item.name);
+    };
+
+    const handleDeleteItem = async (type: 'dept' | 'pos', id: string) => {
+        if (!confirm('Bạn có chắc chắn muốn xóa?')) return;
+        try {
+            if (type === 'dept') {
+                await deleteDept.mutateAsync(id);
+            } else {
+                await deletePos.mutateAsync(id);
+            }
+            toast.success('Xóa thành công!');
+        } catch (error: any) {
+            const msg = error?.response?.data?.error?.message || error?.message || 'Vui lòng thử lại';
+            toast.error(`Không thể xóa: ${msg}`);
+        }
+    };
+
+    if (isLoading) {
+        return <div className="p-8 text-center text-gray-500">Đang tải cấu hình...</div>;
+    }
+
     return (
         <div className="w-full min-h-screen bg-[#f8fafc] px-7 py-6">
 
@@ -114,8 +224,9 @@ export default function SystemConfigContent() {
                         <div className="relative">
                             <input
                                 type="text"
-                                defaultValue="35000"
-                                className="w-full h-11 pl-4 pr-12 bg-white border border-gray-300 rounded-lg text-gray-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all"
+                                value={price}
+                                onChange={(e) => setPrice(e.target.value)}
+                                className="w-full h-11 pl-4 pr-12 bg-white border border-gray-300 rounded-lg text-gray-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all font-medium"
                             />
                             <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm">
                                 VND
@@ -124,7 +235,12 @@ export default function SystemConfigContent() {
                     </div>
 
                     <div className="mt-auto flex justify-end">
-                        <button className="px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm">
+                        <button
+                            onClick={() => handleSaveConfig('MEAL_PRICE', price)}
+                            disabled={isSaving}
+                            className="px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
+                        >
+                            <SaveIcon />
                             Lưu thay đổi
                         </button>
                     </div>
@@ -148,8 +264,9 @@ export default function SystemConfigContent() {
                         <div className="relative">
                             <input
                                 type="text"
-                                defaultValue="04:00 PM"
-                                className="w-full h-11 pl-4 pr-12 bg-white border border-gray-300 rounded-lg text-gray-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all pointer-events-none" // pointer-events-none just for demo visual matching
+                                value={cutOffHour}
+                                onChange={(e) => setCutOffHour(e.target.value)}
+                                className="w-full h-11 pl-4 pr-12 bg-white border border-gray-300 rounded-lg text-gray-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all"
                             />
                             <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                                 <SmallClockIcon />
@@ -158,7 +275,12 @@ export default function SystemConfigContent() {
                     </div>
 
                     <div className="mt-auto flex justify-end">
-                        <button className="px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm">
+                        <button
+                            onClick={() => handleSaveConfig('CUT_OFF_HOUR', cutOffHour)}
+                            disabled={isSaving}
+                            className="px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
+                        >
+                            <SaveIcon />
                             Lưu thay đổi
                         </button>
                     </div>
@@ -178,7 +300,10 @@ export default function SystemConfigContent() {
                             </div>
                             <h3 className="text-[17px] font-bold text-gray-900">Phòng ban</h3>
                         </div>
-                        <button className="flex items-center gap-1.5 text-[#2563eb] hover:text-blue-700 transition-colors text-sm font-semibold">
+                        <button
+                            onClick={() => openCreateModal('dept')}
+                            className="flex items-center gap-1.5 text-[#2563eb] hover:text-blue-700 transition-colors text-sm font-semibold"
+                        >
                             < PlusCircleIcon />
                             Thêm mới
                         </button>
@@ -188,19 +313,32 @@ export default function SystemConfigContent() {
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-[#f9fafb] border-b border-gray-100">
-                                    <th className="py-3 px-5 text-xs font-semibold text-gray-500 uppercase tracking-wider w-[100px]">MÃ PB</th>
+                                    <th className="py-3 px-5 text-xs font-semibold text-gray-500 uppercase tracking-wider w-[60px]">STT</th>
                                     <th className="py-3 px-5 text-xs font-semibold text-gray-500 uppercase tracking-wider">TÊN PHÒNG BAN</th>
                                     <th className="py-3 px-5 w-[100px]"></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {DEPARTMENTS.map((dept, idx) => (
-                                    <tr key={idx} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
-                                        <td className="py-4 px-5 text-[15px] font-semibold text-gray-900">{dept.code}</td>
-                                        <td className="py-4 px-5 text-[15px] text-gray-600">{dept.name}</td>
+                                {departments?.length === 0 && (
+                                    <tr><td colSpan={3} className="py-4 text-center text-gray-500">Chưa có dữ liệu</td></tr>
+                                )}
+                                {departments?.map((dept, index) => (
+                                    <tr key={dept.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
+                                        <td className="py-4 px-5 text-[15px] font-semibold text-gray-500">{index + 1}</td>
+                                        <td className="py-4 px-5 text-[15px] text-gray-900 font-medium">{dept.name}</td>
                                         <td className="py-4 px-5 flex justify-end gap-3">
-                                            <button className="text-gray-400 hover:text-blue-600 transition-colors"><EditIcon /></button>
-                                            <button className="text-gray-400 hover:text-red-500 transition-colors"><TrashIcon /></button>
+                                            <button
+                                                onClick={() => openEditModal('dept', dept)}
+                                                className="text-gray-400 hover:text-blue-600 transition-colors"
+                                            >
+                                                <EditIcon />
+                                            </button>
+                                            <button
+                                                onClick={() => handleDeleteItem('dept', dept.id)}
+                                                className="text-gray-400 hover:text-red-500 transition-colors"
+                                            >
+                                                <TrashIcon />
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -218,7 +356,10 @@ export default function SystemConfigContent() {
                             </div>
                             <h3 className="text-[17px] font-bold text-gray-900">Chức vụ</h3>
                         </div>
-                        <button className="flex items-center gap-1.5 text-[#2563eb] hover:text-blue-700 transition-colors text-sm font-semibold">
+                        <button
+                            onClick={() => openCreateModal('pos')}
+                            className="flex items-center gap-1.5 text-[#2563eb] hover:text-blue-700 transition-colors text-sm font-semibold"
+                        >
                             < PlusCircleIcon />
                             Thêm mới
                         </button>
@@ -228,19 +369,32 @@ export default function SystemConfigContent() {
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-[#f9fafb] border-b border-gray-100">
-                                    <th className="py-3 px-5 text-xs font-semibold text-gray-500 uppercase tracking-wider w-[100px]">MÃ CV</th>
+                                    <th className="py-3 px-5 text-xs font-semibold text-gray-500 uppercase tracking-wider w-[60px]">STT</th>
                                     <th className="py-3 px-5 text-xs font-semibold text-gray-500 uppercase tracking-wider">TÊN CHỨC VỤ</th>
                                     <th className="py-3 px-5 w-[100px]"></th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {ROLES.map((role, idx) => (
-                                    <tr key={idx} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
-                                        <td className="py-4 px-5 text-[15px] font-semibold text-gray-900">{role.code}</td>
-                                        <td className="py-4 px-5 text-[15px] text-gray-600">{role.name}</td>
+                                {positions?.length === 0 && (
+                                    <tr><td colSpan={3} className="py-4 text-center text-gray-500">Chưa có dữ liệu</td></tr>
+                                )}
+                                {positions?.map((pos, index) => (
+                                    <tr key={pos.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
+                                        <td className="py-4 px-5 text-[15px] font-semibold text-gray-500">{index + 1}</td>
+                                        <td className="py-4 px-5 text-[15px] text-gray-900 font-medium">{pos.name}</td>
                                         <td className="py-4 px-5 flex justify-end gap-3">
-                                            <button className="text-gray-400 hover:text-blue-600 transition-colors"><EditIcon /></button>
-                                            <button className="text-gray-400 hover:text-red-500 transition-colors"><TrashIcon /></button>
+                                            <button
+                                                onClick={() => openEditModal('pos', pos)}
+                                                className="text-gray-400 hover:text-blue-600 transition-colors"
+                                            >
+                                                <EditIcon />
+                                            </button>
+                                            <button
+                                                onClick={() => handleDeleteItem('pos', pos.id)}
+                                                className="text-gray-400 hover:text-red-500 transition-colors"
+                                            >
+                                                <TrashIcon />
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -250,6 +404,56 @@ export default function SystemConfigContent() {
                 </div>
 
             </div>
+
+            {/* MODAL */}
+            {activeModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+                    <div className="bg-white rounded-xl shadow-lg w-full max-w-sm overflow-hidden">
+                        <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                            <h3 className="font-bold text-gray-900">
+                                {editingId ? 'Cập nhật' : 'Thêm mới'} {activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}
+                            </h3>
+                            <button
+                                onClick={() => setActiveModal(null)}
+                                className="text-gray-400 hover:text-gray-600"
+                            >
+                                ✕
+                            </button>
+                        </div>
+                        <div className="p-5">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Tên {activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}
+                            </label>
+                            <input
+                                autoFocus
+                                type="text"
+                                value={newItemName}
+                                onChange={(e) => setNewItemName(e.target.value)}
+                                className="w-full h-10 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder={`Nhập tên ${activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}...`}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') handleSaveItem();
+                                }}
+                            />
+                        </div>
+                        <div className="px-5 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+                            <button
+                                onClick={() => setActiveModal(null)}
+                                className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                            >
+                                Hủy
+                            </button>
+                            <button
+                                onClick={handleSaveItem}
+                                disabled={!newItemName.trim() || createDept.isPending || createPos.isPending || updateDept.isPending || updatePos.isPending}
+                                className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+                            >
+                                {createDept.isPending || createPos.isPending || updateDept.isPending || updatePos.isPending ? 'Đang lưu...' : (editingId ? 'Cập nhật' : 'Thêm mới')}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

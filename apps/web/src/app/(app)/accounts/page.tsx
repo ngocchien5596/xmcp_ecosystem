@@ -1,7 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useAccounts } from '@/features/accounts';
+import { useDepartments } from '@/features/system';
 
 // Inline Icons
 const SearchIcon = () => (
@@ -45,19 +47,30 @@ const TrashIcon = () => (
     </svg>
 );
 
-// Mock Data
-const ACCOUNTS = [
-    { id: '480190', name: 'Bùi Ngọc Chiến', dept: 'P.CNTT', date: '28/01/2026', status: 'active' },
-    { id: '480190', name: 'Bùi Ngọc Chiến', dept: 'P.CNTT', date: '28/01/2026', status: 'inactive' },
-    { id: '480190', name: 'Bùi Ngọc Chiến', dept: 'P.CNTT', date: '28/01/2026', status: 'active' },
-    { id: '480190', name: 'Bùi Ngọc Chiến', dept: 'P.CNTT', date: '28/01/2026', status: 'active' },
-    { id: '480190', name: 'Bùi Ngọc Chiến', dept: 'P.CNTT', date: '28/01/2026', status: 'active' },
-    { id: '480190', name: 'Bùi Ngọc Chiến', dept: 'P.CNTT', date: '28/01/2026', status: 'active' },
-    { id: '480190', name: 'Bùi Ngọc Chiến', dept: 'P.CNTT', date: '28/01/2026', status: 'active' },
-    { id: '480190', name: 'Bùi Ngọc Chiến', dept: 'P.CNTT', date: '28/01/2026', status: 'active' },
-];
-
 export default function AccountManagementContent() {
+    const { data: accounts, isLoading: isLoadingAccounts } = useAccounts();
+    const { data: departments } = useDepartments();
+
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filterDept, setFilterDept] = useState('all');
+    const [filterStatus, setFilterStatus] = useState('all');
+
+    const filteredAccounts = accounts?.filter(acc => {
+        const matchesSearch = acc.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            acc.employeeCode.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesDept = filterDept === 'all' || acc.department === filterDept;
+
+        const matchesStatus = filterStatus === 'all' ||
+            (filterStatus === 'active' && acc.isActive) ||
+            (filterStatus === 'inactive' && !acc.isActive);
+
+        return matchesSearch && matchesDept && matchesStatus;
+    }) || [];
+
+    if (isLoadingAccounts) {
+        return <div className="p-8 text-center text-gray-500">Đang tải danh sách tài khoản...</div>;
+    }
+
     return (
         <div className="w-full min-h-screen bg-[#f8fafc] px-7 py-6">
             {/* 2) TOP ACTION ROW */}
@@ -69,7 +82,9 @@ export default function AccountManagementContent() {
                     </div>
                     <input
                         type="text"
-                        placeholder="Tìm tên hoặc ID..."
+                        placeholder="Tìm tên hoặc MNV..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full h-10 pl-10 pr-4 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                     />
                 </div>
@@ -94,20 +109,33 @@ export default function AccountManagementContent() {
                 </div>
 
                 <div className="flex items-center gap-4">
-                    {/* Select 1 */}
+                    {/* Select Department */}
                     <div className="relative">
-                        <select className="appearance-none h-10 pl-3 pr-10 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 min-w-[200px] focus:outline-none focus:border-blue-500 cursor-pointer">
-                            <option>Tất cả phòng ban</option>
+                        <select
+                            value={filterDept}
+                            onChange={(e) => setFilterDept(e.target.value)}
+                            className="appearance-none h-10 pl-3 pr-10 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 min-w-[200px] focus:outline-none focus:border-blue-500 cursor-pointer"
+                        >
+                            <option value="all">Tất cả phòng ban</option>
+                            {departments?.map((dept) => (
+                                <option key={dept.id} value={dept.name}>{dept.name}</option>
+                            ))}
                         </select>
                         <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
                             <ChevronDownIcon />
                         </div>
                     </div>
 
-                    {/* Select 2 */}
+                    {/* Select Status */}
                     <div className="relative">
-                        <select className="appearance-none h-10 pl-3 pr-10 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 min-w-[200px] focus:outline-none focus:border-blue-500 cursor-pointer">
-                            <option>Tất cả trạng thái</option>
+                        <select
+                            value={filterStatus}
+                            onChange={(e) => setFilterStatus(e.target.value)}
+                            className="appearance-none h-10 pl-3 pr-10 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 min-w-[200px] focus:outline-none focus:border-blue-500 cursor-pointer"
+                        >
+                            <option value="all">Tất cả trạng thái</option>
+                            <option value="active">Hoạt động</option>
+                            <option value="inactive">Ngưng hoạt động</option>
                         </select>
                         <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
                             <ChevronDownIcon />
@@ -130,35 +158,45 @@ export default function AccountManagementContent() {
                         </tr>
                     </thead>
                     <tbody className="bg-white">
-                        {ACCOUNTS.map((row, index) => (
-                            <tr key={index} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors">
-                                <td className="py-4 px-6 text-[15px] font-medium text-gray-900">{row.id}</td>
-                                <td className="py-4 px-6 text-[15px] text-gray-900">{row.name}</td>
-                                <td className="py-4 px-6 text-[15px] font-medium text-gray-900">{row.dept}</td>
-                                <td className="py-4 px-6 text-[15px] text-gray-900">{row.date}</td>
-                                <td className="py-4 px-6">
-                                    {row.status === 'active' ? (
-                                        <span className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#dcfce7] text-[#166534] text-[13px] font-medium">
-                                            Hoạt động
-                                        </span>
-                                    ) : (
-                                        <span className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#f3f4f6] text-[#4b5563] text-[13px] font-medium">
-                                            Ngưng hoạt động
-                                        </span>
-                                    )}
-                                </td>
-                                <td className="py-4 px-6">
-                                    <div className="flex items-center gap-3">
-                                        <button className="text-gray-500 hover:text-blue-600 transition-colors">
-                                            <EditIcon />
-                                        </button>
-                                        <button className="text-gray-500 hover:text-red-500 transition-colors">
-                                            <TrashIcon />
-                                        </button>
-                                    </div>
+                        {filteredAccounts.length === 0 ? (
+                            <tr>
+                                <td colSpan={6} className="py-8 text-center text-gray-500">
+                                    Không tìm thấy dữ liệu
                                 </td>
                             </tr>
-                        ))}
+                        ) : (
+                            filteredAccounts.map((account) => (
+                                <tr key={account.id} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors">
+                                    <td className="py-4 px-6 text-[15px] font-medium text-gray-900">{account.employeeCode}</td>
+                                    <td className="py-4 px-6 text-[15px] text-gray-900">{account.fullName}</td>
+                                    <td className="py-4 px-6 text-[15px] font-medium text-gray-900">{account.department}</td>
+                                    <td className="py-4 px-6 text-[15px] text-gray-900">
+                                        {new Date(account.createdAt).toLocaleDateString('vi-VN')}
+                                    </td>
+                                    <td className="py-4 px-6">
+                                        {account.isActive ? (
+                                            <span className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#dcfce7] text-[#166534] text-[13px] font-medium">
+                                                Hoạt động
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#f3f4f6] text-[#4b5563] text-[13px] font-medium">
+                                                Ngưng hoạt động
+                                            </span>
+                                        )}
+                                    </td>
+                                    <td className="py-4 px-6">
+                                        <div className="flex items-center gap-3">
+                                            <button className="text-gray-500 hover:text-blue-600 transition-colors" title="Sửa">
+                                                <EditIcon />
+                                            </button>
+                                            <button className="text-gray-500 hover:text-red-500 transition-colors" title="Xóa">
+                                                <TrashIcon />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
                     </tbody>
                 </table>
             </div>
