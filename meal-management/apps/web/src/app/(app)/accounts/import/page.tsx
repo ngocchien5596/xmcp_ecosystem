@@ -5,62 +5,19 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { accountApi } from '@/features/accounts/api';
-
-// Inline Icons
-const ArrowLeftIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500">
-        <line x1="19" y1="12" x2="5" y2="12" />
-        <polyline points="12 19 5 12 12 5" />
-    </svg>
-);
-
-const FileIcon = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <polyline points="14 2 14 8 20 8" />
-        <line x1="12" y1="18" x2="12" y2="12" />
-        <line x1="9" y1="15" x2="15" y2="15" />
-    </svg>
-);
-
-const UploadCloudIcon = () => (
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400 mb-2">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="17 8 12 3 7 8" />
-        <line x1="12" y1="3" x2="12" y2="15" />
-    </svg>
-);
-
-const DownloadIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-);
-
-const UploadIconSmall = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="17 8 12 3 7 8" />
-        <line x1="12" y1="3" x2="12" y2="15" />
-    </svg>
-);
-
-const CheckCircleIcon = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-green-500">
-        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-        <polyline points="22 4 12 14.01 9 11.01" />
-    </svg>
-);
-
-const AlertCircleIcon = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-red-500">
-        <circle cx="12" cy="12" r="10" />
-        <line x1="12" y1="8" x2="12" y2="12" />
-        <line x1="12" y1="16" x2="12.01" y2="16" />
-    </svg>
-);
+import {
+    ChevronLeft,
+    FileUp,
+    Download,
+    UploadCloud,
+    CheckCircle2,
+    AlertCircle,
+    FileSpreadsheet,
+    ArrowRight,
+    RefreshCcw,
+    Users
+} from 'lucide-react';
+import { cn } from '@/lib/utils/cn';
 
 export default function ImportAccountContent() {
     const router = useRouter();
@@ -117,7 +74,7 @@ export default function ImportAccountContent() {
 
             if (res.success) {
                 setImportResult(res.data);
-                toast.success(res.message || 'Nhập dữ liệu hoàn tất!');
+                toast.success(res.message || 'Nhập dữ liệu hoàn tất! ✨');
             } else {
                 toast.error(res.message || 'Import thất bại');
             }
@@ -135,217 +92,243 @@ export default function ImportAccountContent() {
     };
 
     return (
-        <div className="w-full min-h-screen bg-[#f8fafc] px-7 py-6">
+        <div className="w-full min-h-screen bg-[#f8fafc] px-4 pb-12 animate-in fade-in duration-500">
+            <div className="max-w-[1280px] mx-auto pt-6">
 
-            {/* HEADER */}
-            <div className="flex items-center gap-4 mb-8">
-                <Link href="/accounts" className="w-10 h-10 flex items-center justify-center bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
-                    <ArrowLeftIcon />
-                </Link>
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Import tài khoản</h1>
-                    <p className="text-[15px] text-gray-500">Thêm nhiều nhân viên cùng lúc từ file Excel</p>
-                </div>
-            </div>
-
-            {/* MAIN CONTENT */}
-            <div className="max-w-4xl mx-auto">
-                {!importResult ? (
-                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden p-8">
-
-                        <div className="flex items-center gap-3 mb-6">
-                            <div className="w-10 h-10 flex items-center justify-center bg-blue-50 rounded-full">
-                                <FileIcon />
-                            </div>
-                            <h2 className="text-lg font-bold text-gray-900">Import từ Excel</h2>
-                        </div>
-
-                        {/* DRAG & DROP ZONE */}
-                        <div
-                            onDragOver={onDragOver}
-                            onDragLeave={onDragLeave}
-                            onDrop={onDrop}
-                            onClick={handleClickUpload}
-                            className={`
-                            border-2 border-dashed rounded-xl h-64 flex flex-col items-center justify-center cursor-pointer transition-all duration-200
-                            ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-blue-400 hover:bg-gray-50'}
-                        `}
+                {/* 1. Header Section */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+                    <div className="flex items-center gap-4 w-full md:w-auto">
+                        <Link
+                            href="/accounts"
+                            className="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 rounded-xl text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm active:scale-95"
                         >
-                            <input
-                                type="file"
-                                ref={fileInputRef}
-                                accept=".xlsx, .xls"
-                                className="hidden"
-                                onChange={handleFileInputChange}
-                            />
+                            <ChevronLeft className="w-6 h-6" />
+                        </Link>
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                                <FileUp className="w-6 h-6 text-white" />
+                            </div>
+                            <div>
+                                <h1 className="text-2xl font-black text-slate-900 leading-none">Import tài khoản</h1>
+                                <p className="text-sm text-slate-500 mt-1.5 font-medium">Thêm nhiều nhân viên cùng lúc từ file Excel</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                            {file ? (
-                                <div className="text-center p-4">
-                                    <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
-                                        <FileIcon />
-                                    </div>
-                                    <p className="text-lg font-medium text-gray-900 truncate max-w-xs">{file.name}</p>
-                                    <p className="text-sm text-gray-500 mt-1">{(file.size / 1024).toFixed(2)} KB</p>
-                                    <p className="text-sm text-blue-600 font-medium mt-4 hover:underline">Chọn file khác</p>
+                {/* 2. Main content area */}
+                <div className="max-w-4xl mx-auto">
+                    {!importResult ? (
+                        <div className="bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden p-8">
+
+                            <div className="flex items-center gap-3 mb-8">
+                                <div className="w-10 h-10 flex items-center justify-center bg-blue-50 rounded-2xl">
+                                    <FileSpreadsheet className="w-5 h-5 text-blue-600" />
                                 </div>
-                            ) : (
-                                <div className="text-center">
-                                    <div className="flex justify-center">
-                                        <UploadCloudIcon />
+                                <div>
+                                    <h2 className="text-lg font-black text-slate-800">Tải lên dữ liệu</h2>
+                                    <p className="text-sm text-slate-400 font-medium">Chọn file mẫu và điền đầy đủ thông tin nhân viên</p>
+                                </div>
+                            </div>
+
+                            {/* DRAG & DROP ZONE */}
+                            <div
+                                onDragOver={onDragOver}
+                                onDragLeave={onDragLeave}
+                                onDrop={onDrop}
+                                onClick={handleClickUpload}
+                                className={cn(
+                                    "relative border-2 border-dashed rounded-[24px] h-72 flex flex-col items-center justify-center cursor-pointer transition-all duration-300",
+                                    isDragging
+                                        ? "border-blue-500 bg-blue-50/50 scale-[0.99]"
+                                        : "border-slate-200 bg-slate-50/30 hover:border-blue-300 hover:bg-white hover:shadow-inner"
+                                )}
+                            >
+                                <input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    accept=".xlsx, .xls"
+                                    className="hidden"
+                                    onChange={handleFileInputChange}
+                                />
+
+                                {file ? (
+                                    <div className="text-center p-4 animate-in zoom-in duration-300">
+                                        <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-blue-200 text-white">
+                                            <FileSpreadsheet className="w-8 h-8" />
+                                        </div>
+                                        <p className="text-lg font-black text-slate-900 truncate max-w-xs">{file.name}</p>
+                                        <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">{(file.size / 1024).toFixed(2)} KB</p>
+                                        <div className="inline-flex items-center gap-2 mt-4 text-blue-600 font-black text-[11px] uppercase tracking-widest bg-blue-50 px-4 py-2 rounded-full border border-blue-100">
+                                            Nhấn để đổi file khác
+                                        </div>
                                     </div>
-                                    <p className="text-[15px] text-gray-600">
-                                        <span className="text-blue-600 font-semibold hover:underline">Nhấn để tải lên</span> hoặc kéo thả file
-                                    </p>
-                                    <p className="text-xs text-gray-400 mt-2 uppercase">XLSX, XLS (Tối đa 10MB)</p>
+                                ) : (
+                                    <div className="text-center">
+                                        <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-6 text-slate-300">
+                                            <UploadCloud className="w-10 h-10" />
+                                        </div>
+                                        <p className="text-[15px] font-bold text-slate-600">
+                                            <span className="text-blue-600">Click để tải lên</span> hoặc kéo thả file
+                                        </p>
+                                        <p className="text-[11px] font-black text-slate-400 mt-3 uppercase tracking-[0.2em]">XLSX, XLS (Tối đa 10MB)</p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* ACTIONS */}
+                            <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+                                <button
+                                    onClick={async () => {
+                                        try {
+                                            toast.loading('Đang tạo file mẫu...', { id: 'dl-template' });
+                                            await accountApi.downloadTemplate();
+                                            toast.success('Đã tải xuống file mẫu!', { id: 'dl-template' });
+                                        } catch (e) {
+                                            toast.error('Lỗi tải file mẫu', { id: 'dl-template' });
+                                        }
+                                    }}
+                                    className="flex items-center gap-2 text-xs font-black text-slate-500 hover:text-blue-600 transition-colors uppercase tracking-widest group"
+                                >
+                                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
+                                        <Download className="w-4 h-4" />
+                                    </div>
+                                    Tải file mẫu (.xlsx)
+                                </button>
+
+                                <button
+                                    onClick={handleImport}
+                                    disabled={!file || isImporting}
+                                    className="w-full sm:w-auto h-12 px-10 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl flex items-center justify-center gap-3 transition-all shadow-lg shadow-blue-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed uppercase text-[13px] tracking-wider"
+                                >
+                                    {isImporting ? (
+                                        <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                                    ) : (
+                                        <CheckCircle2 className="w-5 h-5" />
+                                    )}
+                                    {isImporting ? 'Đang xử lý...' : 'Xác nhận Nhập dữ liệu'}
+                                </button>
+                            </div>
+
+                        </div>
+                    ) : (
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                            {/* RESULT SUMMARY CARDS */}
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-1">
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tổng dòng</span>
+                                    <span className="text-3xl font-black text-slate-900 leading-none">{importResult?.total || 0}</span>
+                                </div>
+                                <div className="bg-emerald-50/50 p-5 rounded-3xl border border-emerald-100 shadow-sm flex flex-col gap-1">
+                                    <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Tạo mới</span>
+                                    <span className="text-3xl font-black text-emerald-600 leading-none">{importResult?.created || 0}</span>
+                                </div>
+                                <div className="bg-blue-50/50 p-5 rounded-3xl border border-blue-100 shadow-sm flex flex-col gap-1">
+                                    <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Cập nhật</span>
+                                    <span className="text-3xl font-black text-blue-600 leading-none">{importResult?.updated || 0}</span>
+                                </div>
+                                <div className="bg-rose-50/50 p-5 rounded-3xl border border-rose-100 shadow-sm flex flex-col gap-1">
+                                    <span className="text-[10px] font-black text-rose-600 uppercase tracking-widest">Thất bại</span>
+                                    <span className="text-3xl font-black text-rose-600 leading-none">{importResult?.failed || 0}</span>
+                                </div>
+                            </div>
+
+                            {/* IMPORTED ITEMS TABLE */}
+                            <div className="bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
+                                <div className="px-8 py-5 border-b border-slate-50 flex items-center justify-between bg-slate-50/30">
+                                    <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Dữ liệu đã nhập</h3>
+                                    <span className="text-[11px] font-black bg-blue-600 text-white px-3 py-1 rounded-full uppercase tracking-wider">
+                                        {(importResult?.importedItems || []).length} Nhân viên
+                                    </span>
+                                </div>
+                                <div className="max-h-[400px] overflow-y-auto">
+                                    <table className="w-full text-left">
+                                        <thead className="bg-slate-50/50 text-[10px] font-black text-slate-400 uppercase tracking-widest sticky top-0 backdrop-blur-sm">
+                                            <tr>
+                                                <th className="px-8 py-4">Mã NV</th>
+                                                <th className="px-8 py-4">Họ tên hân viên</th>
+                                                <th className="px-8 py-4 text-right">Trạng thái xử lý</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-50">
+                                            {(importResult?.importedItems || []).map((item: any, idx: number) => (
+                                                <tr key={idx} className="hover:bg-slate-50 transition-colors">
+                                                    <td className="px-8 py-4 text-sm font-black font-mono text-slate-500">{item.code}</td>
+                                                    <td className="px-8 py-4 text-sm font-bold text-slate-700">{item.name}</td>
+                                                    <td className="px-8 py-4 text-right">
+                                                        {item.status === 'CREATED' ? (
+                                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100 uppercase tracking-wider">
+                                                                <CheckCircle2 className="w-3 h-3" /> Tạo mới
+                                                            </span>
+                                                        ) : (
+                                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100 uppercase tracking-wider">
+                                                                Cập nhật
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {(importResult?.importedItems || []).length === 0 && (
+                                                <tr>
+                                                    <td colSpan={3} className="px-8 py-16 text-center text-slate-400 font-bold italic">
+                                                        Không có dữ liệu thành công
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            {/* ERRORS LIST */}
+                            {(importResult?.errors || []).length > 0 && (
+                                <div className="bg-rose-50/50 rounded-[32px] border border-rose-100 p-8 shadow-sm">
+                                    <div className="flex items-center gap-3 mb-6">
+                                        <div className="w-10 h-10 bg-rose-100 rounded-2xl flex items-center justify-center">
+                                            <AlertCircle className="w-5 h-5 text-rose-600" />
+                                        </div>
+                                        <div>
+                                            <h3 className="text-sm font-black text-rose-800 uppercase tracking-widest">Chi tiết các lỗi</h3>
+                                            <p className="text-xs text-rose-500 font-medium">Vui lòng kiểm tra lại file Excel theo thông tin dưới đây</p>
+                                        </div>
+                                    </div>
+                                    <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2">
+                                        {(importResult?.errors || []).map((err: any, idx: number) => (
+                                            <div key={idx} className="bg-white/60 p-4 rounded-2xl border border-rose-100 flex flex-col gap-2">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-xs font-black bg-rose-600 text-white px-2 py-0.5 rounded uppercase tracking-wider">Dòng {err.row}</span>
+                                                    {err.code && <span className="text-xs font-black text-slate-700 bg-slate-100 px-2 py-0.5 rounded font-mono tracking-wider">{err.code}</span>}
+                                                    {err.name && <span className="text-xs font-black text-slate-500 italic">- {err.name}</span>}
+                                                </div>
+                                                <p className="text-[13px] font-bold text-rose-600 leading-relaxed">{err.message}</p>
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
                             )}
-                        </div>
 
-                        {/* ACTIONS */}
-                        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <button
-                                onClick={async () => {
-                                    try {
-                                        toast.loading('Đang tạo file mẫu...', { id: 'dl-template' });
-                                        await accountApi.downloadTemplate();
-                                        toast.success('Đã tải xuống file mẫu!', { id: 'dl-template' });
-                                    } catch (e) {
-                                        toast.error('Lỗi tải file mẫu', { id: 'dl-template' });
-                                    }
-                                }}
-                                className="flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
-                            >
-                                <DownloadIcon />
-                                Tải file mẫu (.xlsx)
-                            </button>
-
-                            <button
-                                onClick={handleImport}
-                                disabled={!file || isImporting}
-                                className="w-full sm:w-auto h-11 px-6 bg-[#1e73d8] hover:bg-blue-700 text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {isImporting ? (
-                                    <span>Đang xử lý...</span>
-                                ) : (
-                                    <>
-                                        <UploadIconSmall />
-                                        Import dữ liệu
-                                    </>
-                                )}
-                            </button>
-                        </div>
-
-                    </div>
-                ) : (
-                    <div className="space-y-6">
-                        {/* RESULT SUMMARY CARDS */}
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
-                                <p className="text-sm text-gray-500 font-medium">Tổng số dòng</p>
-                                <p className="text-2xl font-bold text-gray-900 mt-1">{importResult?.total || 0}</p>
-                            </div>
-                            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-green-500">
-                                <p className="text-sm text-green-600 font-medium">Tạo mới</p>
-                                <p className="text-2xl font-bold text-gray-900 mt-1">{importResult?.created || 0}</p>
-                            </div>
-                            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-blue-500">
-                                <p className="text-sm text-blue-600 font-medium">Cập nhật</p>
-                                <p className="text-2xl font-bold text-gray-900 mt-1">{importResult?.updated || 0}</p>
-                            </div>
-                            <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-red-500">
-                                <p className="text-sm text-red-600 font-medium">Thất bại</p>
-                                <p className="text-2xl font-bold text-gray-900 mt-1">{importResult?.failed || 0}</p>
+                            {/* FOOTER ACTIONS */}
+                            <div className="flex items-center justify-end gap-4 pt-4">
+                                <button
+                                    onClick={handleReset}
+                                    className="px-6 py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-bold rounded-2xl transition-all shadow-sm active:scale-95 flex items-center gap-2"
+                                >
+                                    <RefreshCcw className="w-4 h-4" />
+                                    Tiếp tục Nhập file
+                                </button>
+                                <Link
+                                    href="/accounts"
+                                    className="px-8 py-3 bg-slate-900 hover:bg-black text-white text-sm font-black rounded-2xl transition-all shadow-lg active:scale-95 flex items-center gap-2"
+                                >
+                                    <ArrowRight className="w-4 h-4" />
+                                    Quay về Danh sách
+                                </Link>
                             </div>
                         </div>
+                    )}
+                </div>
 
-                        {/* IMPORTED ITEMS TABLE */}
-                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                                <h3 className="font-bold text-gray-900">Danh sách nhập thành công</h3>
-                                <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full font-medium">
-                                    {(importResult?.importedItems || []).length} nhân viên
-                                </span>
-                            </div>
-                            <div className="max-h-[400px] overflow-y-auto">
-                                <table className="w-full text-left">
-                                    <thead className="bg-gray-50 text-xs font-bold text-gray-500 uppercase sticky top-0">
-                                        <tr>
-                                            <th className="px-6 py-3">Mã NV</th>
-                                            <th className="px-6 py-3">Họ tên</th>
-                                            <th className="px-6 py-3">Trạng thái</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gray-100">
-                                        {(importResult?.importedItems || []).map((item: any, idx: number) => (
-                                            <tr key={idx} className="hover:bg-gray-50 transition-colors">
-                                                <td className="px-6 py-4 text-sm font-medium text-gray-900">{item.code}</td>
-                                                <td className="px-6 py-4 text-sm text-gray-600">{item.name}</td>
-                                                <td className="px-6 py-4">
-                                                    {item.status === 'CREATED' ? (
-                                                        <span className="inline-flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded">
-                                                            <CheckCircleIcon /> Tạo mới
-                                                        </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
-                                                            Cập nhật
-                                                        </span>
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                        {(importResult?.importedItems || []).length === 0 && (
-                                            <tr>
-                                                <td colSpan={3} className="px-6 py-10 text-center text-gray-400 italic">
-                                                    Không có dữ liệu thành công
-                                                </td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        {/* ERRORS LIST */}
-                        {(importResult?.errors || []).length > 0 && (
-                            <div className="bg-red-50 rounded-xl border border-red-100 p-6">
-                                <div className="flex items-center gap-2 mb-4">
-                                    <AlertCircleIcon />
-                                    <h3 className="font-bold text-red-800">Chi tiết lỗi</h3>
-                                </div>
-                                <ul className="space-y-3">
-                                    {(importResult?.errors || []).map((err: any, idx: number) => (
-                                        <li key={idx} className="text-sm border-b border-red-100 pb-2 last:border-0 last:pb-0">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <span className="font-bold text-red-800">Dòng {err.row}</span>
-                                                {err.code && <span className="text-xs bg-red-100 px-1.5 py-0.5 rounded font-mono font-bold text-red-700">{err.code}</span>}
-                                                {err.name && <span className="text-xs font-bold text-gray-700">- {err.name}</span>}
-                                            </div>
-                                            <p className="text-red-600 pl-4">{err.message}</p>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-
-                        {/* FOOTER ACTIONS */}
-                        <div className="flex items-center justify-end gap-3 pt-4">
-                            <button
-                                onClick={handleReset}
-                                className="px-6 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg transition-colors shadow-sm text-sm"
-                            >
-                                Tiếp tục Import
-                            </button>
-                            <Link
-                                href="/accounts"
-                                className="px-6 py-2.5 bg-[#1e73d8] hover:bg-blue-700 text-white font-bold rounded-lg transition-colors shadow-sm text-sm"
-                            >
-                                Quay lại danh sách
-                            </Link>
-                        </div>
-                    </div>
-                )}
             </div>
         </div>
     );
 }
-

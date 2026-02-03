@@ -208,11 +208,12 @@ export default function ReportPage() {
                         <table className="w-full min-w-[1000px]">
                             <thead>
                                 <tr className="bg-slate-50/80 border-b border-slate-100">
+                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider w-[60px]">STT</th>
                                     <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Mã NV</th>
                                     <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Họ và tên</th>
                                     <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Phòng ban</th>
-                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider">Số bữa ăn</th>
-                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider">Bỏ ăn</th>
+                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider">Đã ăn/Tổng</th>
+                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider">Bỏ lỡ</th>
                                     <th className="py-4 px-6 text-right text-[11px] font-black text-slate-400 uppercase tracking-wider">Tổng tiền</th>
                                     <th className="py-4 px-6 w-[50px]"></th>
                                 </tr>
@@ -220,20 +221,23 @@ export default function ReportPage() {
                             <tbody className="divide-y divide-slate-50">
                                 {paginatedItems.length === 0 && !isLoading ? (
                                     <tr>
-                                        <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
+                                        <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
                                             Không có dữ liệu cho giai đoạn này
                                         </td>
                                     </tr>
                                 ) : (
-                                    paginatedItems.map((item) => (
+                                    paginatedItems.map((item, index) => (
                                         <tr key={item.id} className="group hover:bg-blue-50/50 transition-colors">
+                                            <td className="py-4 px-6 text-center text-sm font-bold text-slate-400 font-mono">
+                                                {String((page - 1) * pageSize + index + 1).padStart(2, '0')}
+                                            </td>
                                             <td className="py-4 px-6 text-sm font-bold text-slate-500 font-mono">{item.empCode}</td>
                                             <td className="py-4 px-6">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500">
-                                                        {item.name.split(' ').pop()?.substring(0, 1)}
+                                                        {(item.name || '?').split(' ').pop()?.substring(0, 1)}
                                                     </div>
-                                                    <span className="text-sm font-bold text-slate-900">{item.name}</span>
+                                                    <span className="text-sm font-bold text-slate-900">{item.name || 'N/A'}</span>
                                                 </div>
                                             </td>
                                             <td className="py-4 px-6 text-sm font-medium text-slate-600">
@@ -242,7 +246,15 @@ export default function ReportPage() {
                                                 </span>
                                             </td>
                                             <td className="py-4 px-6 text-center">
-                                                <span className="text-sm font-bold text-slate-900">{item.meals}</span>
+                                                <div className="flex flex-col items-center">
+                                                    <span className="text-sm font-bold text-slate-900">{item.eaten}/{item.meals}</span>
+                                                    <div className="w-16 h-1 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+                                                        <div
+                                                            className="h-full bg-blue-500 rounded-full"
+                                                            style={{ width: `${item.meals > 0 ? (item.eaten / item.meals) * 100 : 0}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
                                             </td>
                                             <td className="py-4 px-6 text-center">
                                                 {item.skipped > 0 ? (

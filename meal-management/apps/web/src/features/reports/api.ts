@@ -14,6 +14,7 @@ export interface ReportItem {
     name: string;
     department: string;
     meals: number;
+    eaten: number;
     skipped: number;
     total: number;
 }

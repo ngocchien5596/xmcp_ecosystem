@@ -5,40 +5,14 @@ import toast from 'react-hot-toast';
 import { authApi } from '@/features/auth/api';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils/cn';
-
-// --- Icons ---
-const ShieldIcon = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-);
-
-const LockIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-    </svg>
-);
-
-const EyeIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-        <circle cx="12" cy="12" r="3" />
-    </svg>
-);
-
-const EyeOffIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-        <line x1="1" y1="1" x2="23" y2="23" />
-    </svg>
-);
-
-const CheckIcon = () => (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12" />
-    </svg>
-);
+import {
+    ShieldCheck as ShieldIcon,
+    Lock,
+    Eye,
+    EyeOff,
+    CheckCircle2,
+    Save
+} from 'lucide-react';
 
 // --- Component ---
 
@@ -92,7 +66,7 @@ export default function ChangePasswordContent() {
             toast.success('Đổi mật khẩu thành công! ✨');
             setFormData({ currentPassword: '', newPassword: '', confirmPassword: '' });
         } catch (error: any) {
-            const msg = error?.error?.message || error?.message || 'Có lỗi xảy ra, vui lòng thử lại';
+            const msg = error?.response?.data?.error || error?.message || 'Có lỗi xảy ra, vui lòng thử lại';
             toast.error(msg);
         } finally {
             setIsLoading(false);
@@ -100,166 +74,170 @@ export default function ChangePasswordContent() {
     };
 
     return (
-        <div className="w-full min-h-[calc(100vh-80px)] bg-slate-50/50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-            <div className="w-full max-w-[500px] animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="w-full min-h-screen bg-[#f8fafc] px-4 pb-12 animate-in fade-in duration-500">
+            <div className="max-w-[1280px] mx-auto pt-6">
 
-                {/* Header Section */}
-                <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-sm border border-slate-100 mb-4 transition-transform duration-500 hover:rotate-6">
-                        <ShieldIcon />
+                {/* 1. Header Section */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+                    <div className="flex items-center gap-4 w-full md:w-auto">
+                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                            <ShieldIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-black text-slate-900 leading-none">Đổi mật khẩu</h1>
+                            <p className="text-sm text-slate-500 mt-1.5 font-medium">Bảo vệ tài khoản của bạn bằng mật khẩu mạnh</p>
+                        </div>
                     </div>
-                    <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Đổi mật khẩu bảo mật</h1>
-                    <p className="mt-2 text-[15px] text-slate-500 max-w-[320px] mx-auto leading-relaxed">
-                        Hãy tạo một mật khẩu mạnh để bảo vệ tài khoản của bạn khỏi rủi ro.
+                </div>
+
+                {/* 2. Main content area */}
+                <div className="flex flex-col items-center justify-center py-4">
+                    <div className="w-full max-w-[500px] bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
+
+                        <div className="p-8 sm:p-10">
+                            <form onSubmit={handleSubmit} className="space-y-7">
+
+                                {/* Current Password */}
+                                <div className="space-y-2.5">
+                                    <label className="text-[13px] font-black text-slate-700 uppercase tracking-wider ml-1">Mật khẩu hiện tại</label>
+                                    <div className="relative group">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                                            <Lock className="w-5 h-5" />
+                                        </div>
+                                        <input
+                                            name="currentPassword"
+                                            type={showPasswords.current ? "text" : "password"}
+                                            value={formData.currentPassword}
+                                            onChange={handleChange}
+                                            required
+                                            placeholder="Nhập mật khẩu cũ"
+                                            className="block w-full h-12 pl-12 pr-12 bg-slate-50 border border-slate-200 rounded-2xl text-[15px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleShow('current')}
+                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 transition-colors"
+                                        >
+                                            {showPasswords.current ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Divider */}
+                                <div className="relative py-2">
+                                    <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100"></span></div>
+                                    <div className="relative flex justify-center"><span className="bg-white px-4 text-[11px] font-black text-slate-300 uppercase tracking-[0.2em] leading-none text-center">Mật khẩu mới</span></div>
+                                </div>
+
+                                {/* New Password */}
+                                <div className="space-y-2.5">
+                                    <label className="text-[13px] font-black text-slate-700 uppercase tracking-wider ml-1">Mật khẩu mới</label>
+                                    <div className="relative group">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                                            <Lock className="w-5 h-5" />
+                                        </div>
+                                        <input
+                                            name="newPassword"
+                                            type={showPasswords.new ? "text" : "password"}
+                                            value={formData.newPassword}
+                                            onChange={handleChange}
+                                            required
+                                            placeholder="Tạo mật khẩu mạnh"
+                                            className="block w-full h-12 pl-12 pr-12 bg-slate-50 border border-slate-200 rounded-2xl text-[15px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleShow('new')}
+                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 transition-colors"
+                                        >
+                                            {showPasswords.new ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                        </button>
+                                    </div>
+
+                                    {/* Strength indicators */}
+                                    <div className="pt-2 grid grid-cols-2 gap-y-2 gap-x-4 px-2 bg-slate-50/50 p-4 rounded-2xl border border-slate-100/50">
+                                        <div className={cn("flex items-center gap-2 text-[12px] transition-colors", checks.length ? "text-emerald-600 font-bold" : "text-slate-400 font-medium")}>
+                                            <CheckCircle2 className={cn("w-4 h-4", checks.length ? "text-emerald-500" : "text-transparent fill-slate-200")} />
+                                            6-12 ký tự
+                                        </div>
+                                        <div className={cn("flex items-center gap-2 text-[12px] transition-colors", checks.hasLetter ? "text-emerald-600 font-bold" : "text-slate-400 font-medium")}>
+                                            <CheckCircle2 className={cn("w-4 h-4", checks.hasLetter ? "text-emerald-500" : "text-transparent fill-slate-200")} />
+                                            Chứa chữ cái
+                                        </div>
+                                        <div className={cn("flex items-center gap-2 text-[12px] transition-colors", checks.hasNumber ? "text-emerald-600 font-bold" : "text-slate-400 font-medium")}>
+                                            <CheckCircle2 className={cn("w-4 h-4", checks.hasNumber ? "text-emerald-500" : "text-transparent fill-slate-200")} />
+                                            Chứa con số
+                                        </div>
+                                        <div className={cn("flex items-center gap-2 text-[12px] transition-colors", checks.hasSpecial ? "text-emerald-600 font-bold" : "text-slate-400 font-medium")}>
+                                            <CheckCircle2 className={cn("w-4 h-4", checks.hasSpecial ? "text-emerald-500" : "text-transparent fill-slate-200")} />
+                                            Ký tự đặc biệt (!@#)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Confirm Password */}
+                                <div className="space-y-2.5">
+                                    <label className="text-[13px] font-black text-slate-700 uppercase tracking-wider ml-1">Xác nhận mật khẩu</label>
+                                    <div className="relative group">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                                            <Lock className="w-5 h-5" />
+                                        </div>
+                                        <input
+                                            name="confirmPassword"
+                                            type={showPasswords.confirm ? "text" : "password"}
+                                            value={formData.confirmPassword}
+                                            onChange={handleChange}
+                                            required
+                                            placeholder="Nhập lại mật khẩu mới"
+                                            className={cn(
+                                                "block w-full h-12 pl-12 pr-12 bg-slate-50 border rounded-2xl text-[15px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 transition-all",
+                                                formData.confirmPassword && !checks.match ? "border-red-300 focus:ring-red-500/10 focus:border-red-500" : "border-slate-200 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white"
+                                            )}
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleShow('confirm')}
+                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 transition-colors"
+                                        >
+                                            {showPasswords.confirm ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                        </button>
+                                    </div>
+                                    {formData.confirmPassword && !checks.match && (
+                                        <p className="text-[12px] text-red-600 font-bold pl-1 mt-1 animate-in slide-in-from-top-1">Mật khẩu xác nhận không khớp</p>
+                                    )}
+                                </div>
+
+                                {/* Submit Button */}
+                                <Button
+                                    type="submit"
+                                    isLoading={isLoading}
+                                    disabled={!isValid || isLoading}
+                                    className={cn(
+                                        "w-full h-13 rounded-2xl text-[16px] font-black shadow-lg transition-all active:scale-[0.98] mt-4 flex items-center justify-center gap-2",
+                                        isValid
+                                            ? "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200"
+                                            : "bg-slate-100 text-slate-400 shadow-none cursor-not-allowed"
+                                    )}
+                                >
+                                    {!isLoading && <Save className="w-4 h-4" />}
+                                    {isLoading ? 'Đang cập nhật...' : 'Cập nhật mật khẩu mới'}
+                                </Button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 3. Footer info */}
+                <div className="mt-12 text-center space-y-3">
+                    <div className="inline-flex items-center gap-2 text-[11px] font-black pointer-events-none text-emerald-600 uppercase tracking-[0.2em] bg-emerald-50 px-4 py-1.5 rounded-full border border-emerald-100">
+                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                        Mật khẩu đã được mã hóa 256-bit
+                    </div>
+                    <p className="text-sm font-medium text-slate-400">
+                        Vui lòng lưu trữ mật khẩu ở nơi an toàn và không chia sẻ cho người khác.
                     </p>
                 </div>
 
-                {/* Card Container */}
-                <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
-                    <form onSubmit={handleSubmit} className="p-8 sm:p-10 space-y-7">
-
-                        {/* Current Password */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-slate-700 ml-1">Mật khẩu hiện tại</label>
-                            <div className="relative group">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                                    <LockIcon />
-                                </div>
-                                <input
-                                    name="currentPassword"
-                                    type={showPasswords.current ? "text" : "password"}
-                                    value={formData.currentPassword}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder="••••••••"
-                                    className="block w-full h-12 pl-11 pr-12 bg-slate-50 border border-slate-200 rounded-2xl text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-50 focus:border-blue-500 focus:bg-white transition-all"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => toggleShow('current')}
-                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
-                                >
-                                    {showPasswords.current ? <EyeOffIcon /> : <EyeIcon />}
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Divider */}
-                        <div className="relative py-2">
-                            <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-100"></span></div>
-                            <div className="relative flex justify-center"><span className="bg-white px-2 text-[11px] font-bold text-slate-300 uppercase tracking-widest leading-none">Mật khẩu mới</span></div>
-                        </div>
-
-                        {/* New Password */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-slate-700 ml-1">Mật khẩu mới</label>
-                            <div className="relative group">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                                    <LockIcon />
-                                </div>
-                                <input
-                                    name="newPassword"
-                                    type={showPasswords.new ? "text" : "password"}
-                                    value={formData.newPassword}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder="Tạo mật khẩu mạnh"
-                                    className="block w-full h-12 pl-11 pr-12 bg-slate-50 border border-slate-200 rounded-2xl text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-50 focus:border-blue-500 focus:bg-white transition-all"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => toggleShow('new')}
-                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
-                                >
-                                    {showPasswords.new ? <EyeOffIcon /> : <EyeIcon />}
-                                </button>
-                            </div>
-
-                            {/* Strength indicators */}
-                            <div className="pt-2 grid grid-cols-2 gap-y-2 gap-x-4 pl-1">
-                                <div className={cn("flex items-center gap-2 text-[12px] transition-colors", checks.length ? "text-emerald-600 font-medium" : "text-slate-400")}>
-                                    <div className={cn("w-4 h-4 rounded-full flex items-center justify-center", checks.length ? "bg-emerald-100" : "bg-slate-100")}>
-                                        <CheckIcon />
-                                    </div>
-                                    6-12 ký tự
-                                </div>
-                                <div className={cn("flex items-center gap-2 text-[12px] transition-colors", checks.hasLetter ? "text-emerald-600 font-medium" : "text-slate-400")}>
-                                    <div className={cn("w-4 h-4 rounded-full flex items-center justify-center", checks.hasLetter ? "bg-emerald-100" : "bg-slate-100")}>
-                                        <CheckIcon />
-                                    </div>
-                                    Chứa chữ cái
-                                </div>
-                                <div className={cn("flex items-center gap-2 text-[12px] transition-colors", checks.hasNumber ? "text-emerald-600 font-medium" : "text-slate-400")}>
-                                    <div className={cn("w-4 h-4 rounded-full flex items-center justify-center", checks.hasNumber ? "bg-emerald-100" : "bg-slate-100")}>
-                                        <CheckIcon />
-                                    </div>
-                                    Chứa con số
-                                </div>
-                                <div className={cn("flex items-center gap-2 text-[12px] transition-colors", checks.hasSpecial ? "text-emerald-600 font-medium" : "text-slate-400")}>
-                                    <div className={cn("w-4 h-4 rounded-full flex items-center justify-center", checks.hasSpecial ? "bg-emerald-100" : "bg-slate-100")}>
-                                        <CheckIcon />
-                                    </div>
-                                    Ký tự đặc biệt (!@#)
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Confirm Password */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-slate-700 ml-1">Xác nhận mật khẩu mới</label>
-                            <div className="relative group">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                                    <LockIcon />
-                                </div>
-                                <input
-                                    name="confirmPassword"
-                                    type={showPasswords.confirm ? "text" : "password"}
-                                    value={formData.confirmPassword}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder="Nhập lại mật khẩu"
-                                    className={cn(
-                                        "block w-full h-12 pl-11 pr-12 bg-slate-50 border rounded-2xl text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 transition-all",
-                                        formData.confirmPassword && !checks.match ? "border-red-300 focus:ring-red-50 focus:border-red-500" : "border-slate-200 focus:ring-blue-50 focus:border-blue-500 focus:bg-white"
-                                    )}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => toggleShow('confirm')}
-                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
-                                >
-                                    {showPasswords.confirm ? <EyeOffIcon /> : <EyeIcon />}
-                                </button>
-                            </div>
-                            {formData.confirmPassword && !checks.match && (
-                                <p className="text-[12px] text-red-600 font-medium pl-1 slide-in-from-top-1 animate-in">Mật khẩu xác nhận không khớp</p>
-                            )}
-                        </div>
-
-                        {/* Submit Button */}
-                        <Button
-                            type="submit"
-                            isLoading={isLoading}
-                            disabled={!isValid || isLoading}
-                            className={cn(
-                                "w-full h-14 rounded-2xl text-[16px] font-bold shadow-lg transition-all active:scale-[0.98] mt-4",
-                                isValid
-                                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-blue-200"
-                                    : "bg-slate-100 text-slate-400 shadow-none hover:bg-slate-100"
-                            )}
-                        >
-                            Cập nhật mật khẩu mới
-                        </Button>
-                    </form>
-                </div>
-
-                {/* Secure Badge */}
-                <div className="mt-8 flex items-center justify-center gap-2 text-slate-400 text-sm">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    </svg>
-                    <span>Mã hóa bảo mật 256-bit AES</span>
-                </div>
             </div>
         </div>
     );

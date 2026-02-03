@@ -7,56 +7,21 @@ import { useAccounts, useDeleteAccount } from '@/features/accounts';
 import { useDepartments } from '@/features/system';
 import { ConfirmDialog } from '@/components/ui';
 import { formatDateTime } from '@/lib/utils/date';
-
-// Inline Icons
-const SearchIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-);
-
-const PlusIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <line x1="12" y1="5" x2="12" y2="19" />
-        <line x1="5" y1="12" x2="19" y2="12" />
-    </svg>
-);
-
-const FilterIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500">
-        <line x1="4" y1="6" x2="20" y2="6" />
-        <line x1="4" y1="12" x2="20" y2="12" />
-        <line x1="4" y1="18" x2="12" y2="18" />
-    </svg>
-);
-
-const ChevronDownIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
-        <path d="M6 9l6 6 6-6" />
-    </svg>
-);
-
-const EditIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-    </svg>
-);
-
-const TrashIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="3 6 5 6 21 6" />
-        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-    </svg>
-);
-
-const UploadIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="17 8 12 3 7 8" />
-        <line x1="12" y1="3" x2="12" y2="15" />
-    </svg>
-);
+import {
+    Users,
+    Search,
+    Plus,
+    Filter,
+    ChevronDown,
+    Edit,
+    Trash2,
+    FileUp,
+    Loader2,
+    Building2,
+    ShieldCheck,
+    Briefcase
+} from 'lucide-react';
+import { cn } from '@/lib/utils/cn';
 
 export default function AccountManagementContent() {
     const { data: accounts, isLoading: isLoadingAccounts } = useAccounts();
@@ -102,179 +67,216 @@ export default function AccountManagementContent() {
     }) || [];
 
     if (isLoadingAccounts) {
-        return <div className="p-8 text-center text-gray-500">Đang tải danh sách tài khoản...</div>;
+        return (
+            <div className="w-full min-h-[400px] flex flex-col items-center justify-center gap-3">
+                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+                <p className="text-sm font-bold text-slate-400">Đang tải danh sách tài khoản...</p>
+            </div>
+        );
     }
 
     return (
-        <div className="w-full min-h-screen bg-[#f8fafc] px-7 py-6">
+        <div className="w-full min-h-screen bg-[#f8fafc] px-4 pb-12 animate-in fade-in duration-500">
+            <div className="max-w-[1280px] mx-auto pt-6">
 
-            {/* 2) TOP ACTION ROW */}
-            <div className="flex justify-end items-center gap-4 mb-4">
-                {/* Search Input */}
-                <div className="relative w-[300px]">
-                    <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                        <SearchIcon />
+                {/* 1. Header & Actions */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+                    <div className="flex items-center gap-4 w-full md:w-auto">
+                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                            <Users className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-black text-slate-900 leading-none">Quản lý tài khoản</h1>
+                            <p className="text-sm text-slate-500 mt-1.5 font-medium">Danh sách nhân viên và quyền truy cập hệ thống</p>
+                        </div>
                     </div>
-                    <input
-                        type="text"
-                        placeholder="Tìm tên hoặc MNV..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full h-10 pl-10 pr-4 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                    />
+
+                    <div className="flex items-center gap-3 w-full md:w-auto">
+                        <Link
+                            href="/accounts/import"
+                            className="h-10 px-4 flex items-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm active:scale-95"
+                        >
+                            <FileUp className="w-4 h-4" />
+                            Nhập Excel
+                        </Link>
+                        <Link
+                            href="/accounts/create"
+                            className="h-10 px-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95"
+                        >
+                            <Plus className="w-4 h-4" />
+                            Thêm mới
+                        </Link>
+                    </div>
                 </div>
 
-                {/* Import Button (Link) */}
-                <Link
-                    href="/accounts/import"
-                    className="h-10 px-4 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium text-[15px] rounded-lg flex items-center gap-2 transition-colors duration-200"
-                >
-                    <UploadIcon />
-                    Nhập Excel
-                </Link>
-
-                {/* Primary Button */}
-                <Link
-                    href="/accounts/create"
-                    className="h-10 px-4 bg-[#1e73d8] hover:bg-blue-700 text-white font-medium text-[15px] rounded-lg flex items-center gap-2 transition-colors duration-200"
-                >
-                    <div className="bg-white/20 rounded-full p-0.5">
-                        <PlusIcon />
-                    </div>
-                    Thêm mới
-                </Link>
-            </div>
-
-
-            {/* 3) FILTER BAR */}
-            <div className="bg-white rounded-[10px] border border-gray-200 p-4 mb-5 flex items-center justify-between">
-                <div className="flex items-center">
-                    <div className="flex items-center gap-2 mr-6">
-                        <FilterIcon />
-                        <span className="text-[15px] font-medium text-gray-700">Bộ lọc:</span>
+                {/* 2. Filter Bar */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
+                    <div className="lg:col-span-4 relative group">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                            <Search className="w-4 h-4" />
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Tìm tên hoặc MNV..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full h-11 pl-10 pr-4 bg-white border border-slate-100 rounded-2xl text-[15px] font-medium text-slate-900 shadow-sm placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 transition-all"
+                        />
                     </div>
 
-                    <div className="flex items-center gap-4">
-                        {/* Select Department */}
-                        <div className="relative">
+                    <div className="lg:col-span-8 flex flex-wrap lg:flex-nowrap items-center gap-3">
+                        <div className="flex-1 min-w-[180px] relative">
+                            <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                                <Building2 className="w-4 h-4" />
+                            </div>
                             <select
                                 value={filterDept}
                                 onChange={(e) => setFilterDept(e.target.value)}
-                                className="appearance-none h-10 pl-3 pr-10 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 min-w-[200px] focus:outline-none focus:border-blue-500 cursor-pointer"
+                                className="w-full h-11 pl-10 pr-10 bg-white border border-slate-100 rounded-2xl text-[14px] font-bold text-slate-700 shadow-sm focus:outline-none focus:border-blue-500/50 appearance-none cursor-pointer"
                             >
                                 <option value="all">Tất cả phòng ban</option>
                                 {departments?.map((dept) => (
                                     <option key={dept.id} value={dept.name}>{dept.name}</option>
                                 ))}
                             </select>
-                            <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-                                <ChevronDownIcon />
-                            </div>
+                            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                         </div>
 
-                        {/* Select Status */}
-                        <div className="relative">
+                        <div className="flex-1 min-w-[180px] relative">
+                            <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                                <ShieldCheck className="w-4 h-4" />
+                            </div>
                             <select
                                 value={filterStatus}
                                 onChange={(e) => setFilterStatus(e.target.value)}
-                                className="appearance-none h-10 pl-3 pr-10 bg-white border border-gray-300 rounded-lg text-sm text-gray-700 min-w-[200px] focus:outline-none focus:border-blue-500 cursor-pointer"
+                                className="w-full h-11 pl-10 pr-10 bg-white border border-slate-100 rounded-2xl text-[14px] font-bold text-slate-700 shadow-sm focus:outline-none focus:border-blue-500/50 appearance-none cursor-pointer"
                             >
                                 <option value="all">Tất cả trạng thái</option>
                                 <option value="active">Hoạt động</option>
                                 <option value="inactive">Ngưng hoạt động</option>
                             </select>
-                            <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-                                <ChevronDownIcon />
-                            </div>
+                            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                        </div>
+
+                        <div className="px-4 h-11 bg-slate-100/50 border border-slate-100 rounded-2xl flex items-center gap-3 shrink-0">
+                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Tổng cộng</span>
+                            <span className="text-[15px] font-black text-blue-600">{filteredAccounts.length}</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100">
-                    Tổng số: <span className="text-blue-600 font-bold">{filteredAccounts.length}</span> tài khoản
-                </div>
-            </div>
-
-            {/* 4) TABLE CONTAINER */}
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
-                <table className="w-full text-left border-collapse">
-                    <thead>
-                        <tr className="bg-gray-50 border-b border-gray-200">
-                            <th className="py-4 px-6 text-xs font-bold text-gray-900 uppercase tracking-wider">MÃ NHÂN VIÊN</th>
-                            <th className="py-4 px-6 text-xs font-bold text-gray-900 uppercase tracking-wider">HỌ TÊN</th>
-                            <th className="py-4 px-6 text-xs font-bold text-gray-900 uppercase tracking-wider">PHÒNG BAN</th>
-                            <th className="py-4 px-6 text-xs font-bold text-gray-900 uppercase tracking-wider">VAI TRÒ</th>
-                            <th className="py-4 px-6 text-xs font-bold text-gray-900 uppercase tracking-wider">NGÀY TẠO</th>
-                            <th className="py-4 px-6 text-xs font-bold text-gray-900 uppercase tracking-wider">TRẠNG THÁI</th>
-                            <th className="py-4 px-6 text-xs font-bold text-gray-900 uppercase tracking-wider">HÀNH ĐỘNG</th>
-                        </tr>
-                    </thead>
-                    <tbody className="bg-white">
-                        {filteredAccounts.length === 0 ? (
-                            <tr>
-                                <td colSpan={7} className="py-8 text-center text-gray-500">
-                                    Không tìm thấy dữ liệu
-                                </td>
-                            </tr>
-                        ) : (
-                            filteredAccounts.map((account) => (
-                                <tr key={account.id} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors">
-                                    <td className="py-4 px-6 text-[15px] font-medium text-gray-900">{account.employeeCode}</td>
-                                    <td className="py-4 px-6 text-[15px] text-gray-900">{account.fullName}</td>
-                                    <td className="py-4 px-6 text-[15px] font-medium text-gray-900">{account.department}</td>
-                                    <td className="py-4 px-6">
-                                        {account.role === 'ADMIN_SYSTEM' ? (
-                                            <span className="text-[12px] font-bold text-rose-700 bg-rose-50 px-2 py-1 rounded border border-rose-100 uppercase">
-                                                Admin Hệ Thống
-                                            </span>
-                                        ) : account.role === 'ADMIN_KITCHEN' ? (
-                                            <span className="text-[12px] font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded border border-amber-100 uppercase">
-                                                Admin Nhà Ăn
-                                            </span>
-                                        ) : account.role === 'HR' ? (
-                                            <span className="text-[12px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded border border-emerald-100 uppercase">
-                                                Nhân Sự
-                                            </span>
-                                        ) : (
-                                            <span className="text-[12px] font-bold text-slate-600 bg-slate-50 px-2 py-1 rounded border border-slate-100 uppercase">
-                                                Nhân Viên
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td className="py-4 px-6 text-[15px] text-gray-900">
-                                        {formatDateTime(account.createdAt)}
-                                    </td>
-                                    <td className="py-4 px-6">
-                                        {account.isActive ? (
-                                            <span className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#dcfce7] text-[#166534] text-[13px] font-medium">
-                                                Hoạt động
-                                            </span>
-                                        ) : (
-                                            <span className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-[#f3f4f6] text-[#4b5563] text-[13px] font-medium">
-                                                Ngưng hoạt động
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td className="py-4 px-6">
-                                        <div className="flex items-center gap-3">
-                                            <Link href={`/accounts/${account.id}/edit`} className="text-gray-500 hover:text-blue-600 transition-colors" title="Sửa">
-                                                <EditIcon />
-                                            </Link>
-                                            <button
-                                                onClick={() => handleDeleteClick(account.id, account.fullName)}
-                                                className="text-gray-500 hover:text-red-500 transition-colors"
-                                                title="Xóa"
-                                                disabled={deleteAccount.isPending}
-                                            >
-                                                <TrashIcon />
-                                            </button>
-                                        </div>
-                                    </td>
+                {/* 3. Table Container */}
+                <div className="bg-white rounded-[24px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                            <thead>
+                                <tr className="bg-slate-50/80 border-b border-slate-100">
+                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Mã NV</th>
+                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Họ tên nhân viên</th>
+                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Phòng ban</th>
+                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Vai trò</th>
+                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Ngày tạo</th>
+                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest text-center">Trạng thái</th>
+                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest text-right">Thao tác</th>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            </thead>
+                            <tbody className="divide-y divide-slate-50">
+                                {filteredAccounts.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={7} className="py-12 text-center text-slate-400 font-bold">
+                                            Không có dữ liệu phù hợp
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    filteredAccounts.map((account) => (
+                                        <tr key={account.id} className="group hover:bg-blue-50/50 transition-colors">
+                                            <td className="py-4 px-6">
+                                                <span className="text-sm font-black font-mono text-slate-500 tracking-wider">
+                                                    {account.employeeCode}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 px-6">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-xs font-black text-slate-500 border border-slate-200">
+                                                        {account.fullName.split(' ').pop()?.substring(0, 1)}
+                                                    </div>
+                                                    <span className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                                                        {account.fullName}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="py-4 px-6">
+                                                <div className="flex items-center gap-2">
+                                                    <Building2 className="w-3.5 h-3.5 text-slate-300" />
+                                                    <span className="text-sm font-medium text-slate-600">
+                                                        {account.department}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="py-4 px-6">
+                                                {account.role === 'ADMIN_SYSTEM' ? (
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black bg-rose-50 text-rose-600 border border-rose-100 uppercase tracking-wider">
+                                                        System Admin
+                                                    </span>
+                                                ) : account.role === 'ADMIN_KITCHEN' ? (
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black bg-amber-50 text-amber-600 border border-amber-100 uppercase tracking-wider">
+                                                        Kitchen Admin
+                                                    </span>
+                                                ) : account.role === 'HR' ? (
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-wider">
+                                                        HR Manager
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 uppercase tracking-wider">
+                                                        Employee
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="py-4 px-6">
+                                                <span className="text-[13px] font-medium text-slate-400">
+                                                    {formatDateTime(account.createdAt)}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 px-6 text-center">
+                                                {account.isActive ? (
+                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-black uppercase tracking-wider border border-emerald-100">
+                                                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                                                        Active
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-400 text-[11px] font-black uppercase tracking-wider border border-slate-200">
+                                                        <div className="w-1.5 h-1.5 bg-slate-300 rounded-full" />
+                                                        Inactive
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="py-4 px-6 text-right">
+                                                <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                                                    <Link
+                                                        href={`/accounts/${account.id}/edit`}
+                                                        className="p-2 hover:bg-blue-50 rounded-xl text-slate-400 hover:text-blue-600 transition-colors"
+                                                        title="Chỉnh sửa"
+                                                    >
+                                                        <Edit className="w-4 h-4" />
+                                                    </Link>
+                                                    <button
+                                                        onClick={() => handleDeleteClick(account.id, account.fullName)}
+                                                        className="p-2 hover:bg-rose-50 rounded-xl text-slate-400 hover:text-rose-600 transition-colors"
+                                                        title="Xóa tài khoản"
+                                                        disabled={deleteAccount.isPending}
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
             </div>
 
             <ConfirmDialog
@@ -283,9 +285,9 @@ export default function AccountManagementContent() {
                 onConfirm={handleConfirmDelete}
                 isLoading={deleteAccount.isPending}
                 title="Xác nhận xóa tài khoản"
-                description={`Bạn có chắc chắn muốn xóa tài khoản của "${confirmName}"? Hành động này không thể hoàn tác và mọi dữ liệu liên quan sẽ bị loại bỏ.`}
-                confirmText="Xóa tài khoản"
-                cancelText="Quay lại"
+                description={`Bạn có chắc chắn muốn xóa tài khoản của "${confirmName}"? Hành động này không thể hoàn tác và toàn bộ dữ liệu sẽ bị loại bỏ.`}
+                confirmText="Xác nhận xóa"
+                cancelText="Hủy bỏ"
                 type="danger"
             />
         </div>

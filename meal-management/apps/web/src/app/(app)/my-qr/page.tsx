@@ -1,43 +1,19 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '@/features/auth/store';
 import { authApi } from '@/features/auth/api';
 import QRCode from 'qrcode';
 import toast from 'react-hot-toast';
-
-// --- Inline SVGs ---
-
-const DownloadIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-);
-
-const RefreshIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M23 4v6h-6" />
-        <path d="M1 20v-6h6" />
-        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-    </svg>
-);
-
-const EyeIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-        <circle cx="12" cy="12" r="3" />
-    </svg>
-);
-
-const SaveIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#1e73d8]">
-        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-        <polyline points="17 21 17 13 7 13 7 21" />
-        <polyline points="7 3 7 8 15 8" />
-    </svg>
-);
+import {
+    QrCode as QrIcon,
+    Download as DownloadIcon,
+    RefreshCcw as RefreshIcon,
+    Eye,
+    EyeOff,
+    Save as SaveIcon
+} from 'lucide-react';
+import { cn } from '@/lib/utils/cn';
 
 // --- Component ---
 
@@ -48,6 +24,7 @@ export default function MyQrContent() {
     const [showSecret, setShowSecret] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [qrTimestamp, setQrTimestamp] = useState<number>(Date.now());
 
     // Initialize secret code from user
     useEffect(() => {
@@ -55,8 +32,6 @@ export default function MyQrContent() {
             setSecretCode(user.secretCode);
         }
     }, [user]);
-
-    const [qrTimestamp, setQrTimestamp] = useState<number>(Date.now());
 
     // Generate QR whenever user or timestamp changes
     useEffect(() => {
@@ -127,7 +102,8 @@ export default function MyQrContent() {
             await checkAuth();
         } catch (error) {
             console.error(error);
-            toast.error('Lỗi khi lưu mã');
+            const msg = (error as any)?.response?.data?.error || 'Lỗi khi lưu mã';
+            toast.error(msg);
         } finally {
             setIsSaving(false);
         }
@@ -136,103 +112,114 @@ export default function MyQrContent() {
     if (!user) return <div className="p-8 text-center text-gray-500">Đang tải thông tin...</div>;
 
     return (
-        <div className="w-full min-h-screen bg-[#f8fafc] flex justify-center py-10 px-4">
+        <div className="w-full min-h-screen bg-[#f8fafc] px-4 pb-12 animate-in fade-in duration-500">
+            <div className="max-w-[1280px] mx-auto pt-6">
 
-            {/* QR Card */}
-            <div className="relative w-full max-w-[400px] bg-white rounded-xl shadow-lg border border-gray-100 flex flex-col items-center overflow-hidden pt-6 pb-2">
-                {/* Thin blue top border */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-[#1e73d8]"></div>
-
-                {/* QR Preview Area */}
-                <div className="mt-6 mb-4 relative">
-                    {/* Frame */}
-                    <div className="w-[240px] h-[240px] bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-center shadow-inner relative">
-
-                        {/* Paper Mock or Canvas */}
-                        <div className="w-[200px] h-[200px] bg-white shadow-md rounded-sm flex items-center justify-center p-2">
-                            {qrCodeUrl ? (
-                                <img src={qrCodeUrl} alt="QR Code" className="w-[180px] h-[180px] object-contain" />
-                            ) : (
-                                <div className="text-xs text-gray-400">Đang tạo mã...</div>
-                            )}
+                {/* 1. Header */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+                    <div className="flex items-center gap-4 w-full md:w-auto">
+                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                            <QrIcon className="w-6 h-6 text-white" />
                         </div>
-
+                        <div>
+                            <h1 className="text-2xl font-black text-slate-900 leading-none">Mã QR của tôi</h1>
+                            <p className="text-sm text-slate-500 mt-1.5 font-medium">Sử dụng mã này để điểm danh nhận suất ăn</p>
+                        </div>
                     </div>
 
-                    {/* Right-side mini buttons */}
-                    <div className="absolute top-0 -right-14 flex flex-col gap-3">
+                    <div className="flex items-center gap-3">
                         <button
                             onClick={handleDownload}
-                            className="w-9 h-9 bg-white border border-gray-200 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition-all"
-                            title="Tải mã QR"
+                            className="h-10 px-4 flex items-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm active:scale-95"
                         >
-                            <DownloadIcon />
+                            <DownloadIcon className="w-4 h-4" />
+                            Tải về
                         </button>
                         <button
                             onClick={handleRegenerate}
-                            className="w-9 h-9 bg-white border border-gray-200 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition-all"
-                            title="Làm mới & Lưu ngay"
+                            className="h-10 px-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95"
                         >
-                            <RefreshIcon />
+                            <RefreshIcon className="w-4 h-4" />
+                            Làm mới
                         </button>
                     </div>
                 </div>
 
-                {/* Info Section */}
-                <div className="flex flex-col items-center w-full px-6 space-y-5">
+                {/* 2. Main content */}
+                <div className="flex flex-col items-center justify-center py-8">
+                    <div className="w-full max-w-[440px] bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden p-8 flex flex-col items-center">
 
-                    {/* Employee ID */}
-                    <div className="text-center">
-                        <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">MÃ NHÂN VIÊN</p>
-                        <p className="text-2xl font-bold text-gray-900">{user.employeeCode || '---'}</p>
-                    </div>
+                        {/* QR Display Area */}
+                        <div className="relative group">
+                            {/* Decorative frame */}
+                            <div className="w-[280px] h-[280px] bg-slate-50 border-2 border-slate-100 rounded-[28px] flex items-center justify-center p-4 transition-all group-hover:border-blue-200 group-hover:bg-blue-50/30">
+                                <div className="w-full h-full bg-white rounded-2xl shadow-sm flex items-center justify-center p-4 overflow-hidden">
+                                    {qrCodeUrl ? (
+                                        <img src={qrCodeUrl} alt="My QR Code" className="w-full h-full object-contain" />
+                                    ) : (
+                                        <div className="flex flex-col items-center gap-2">
+                                            <div className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
+                                            <span className="text-xs font-bold text-slate-400">Đang tạo...</span>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
 
-                    {/* Name */}
-                    <div className="text-center">
-                        <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">HỌ VÀ TÊN</p>
-                        <p className="text-xl font-bold text-gray-800">{user.fullName || '---'}</p>
-                    </div>
+                        {/* User Basic Info */}
+                        <div className="mt-8 text-center space-y-2">
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Thông tin nhân viên</p>
+                            <h2 className="text-3xl font-black text-slate-900 tracking-tight">{user.fullName}</h2>
+                            <div className="inline-flex items-center px-4 py-1.5 bg-slate-100 rounded-full text-slate-600">
+                                <span className="text-xs font-black font-mono tracking-widest">{user.employeeCode}</span>
+                            </div>
+                        </div>
 
-                    {/* Secret Code (Editable) */}
-                    <div className="text-center w-full">
-                        <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-2">MÃ BÍ MẬT</p>
-                        <div className="flex items-center justify-between w-[240px] h-10 mx-auto bg-gray-50 border border-gray-200 rounded-lg px-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-100 focus-within:border-blue-400 transition-all">
-                            <input
-                                type={showSecret ? "text" : "password"}
-                                value={secretCode}
-                                onChange={(e) => setSecretCode(e.target.value)}
-                                className="bg-transparent border-none outline-none w-full text-sm font-bold text-gray-800 tracking-widest px-2"
-                                placeholder="Nhập mã bí mật..."
-                            />
+                        {/* Secret Code Section */}
+                        <div className="w-full mt-10 p-6 bg-slate-50/80 rounded-[24px] border border-slate-100 space-y-4">
+                            <div className="flex items-center justify-between px-2">
+                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mã bí mật cá nhân</p>
+                                <button
+                                    onClick={() => setShowSecret(!showSecret)}
+                                    className="p-1.5 hover:bg-white rounded-lg transition-colors text-slate-400 hover:text-blue-600"
+                                >
+                                    {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                </button>
+                            </div>
+
+                            <div className="relative">
+                                <input
+                                    type={showSecret ? "text" : "password"}
+                                    value={secretCode}
+                                    onChange={(e) => setSecretCode(e.target.value)}
+                                    className="w-full h-12 px-5 bg-white border border-slate-200 rounded-xl text-lg font-bold text-slate-900 tracking-[0.3em] placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-300 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-center"
+                                    placeholder="••••••••"
+                                />
+                            </div>
+
                             <button
-                                onClick={() => setShowSecret(!showSecret)}
-                                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                                onClick={handleSaveManual}
+                                disabled={isSaving || !secretCode || secretCode === user.secretCode}
+                                className="w-full h-12 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-[0.98]"
                             >
-                                <EyeIcon />
+                                <SaveIcon className="w-4 h-4" />
+                                {isSaving ? 'Đang lưu...' : 'Lưu mã bí mật'}
                             </button>
                         </div>
+
+                        <div className="mt-8 flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                            <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                            Đã bảo mật 256-bit
+                        </div>
                     </div>
-
                 </div>
 
-                {/* Bottom Button: Save Manual Secret Code */}
-                <div className="mt-8 mb-4">
-                    <button
-                        onClick={handleSaveManual}
-                        disabled={isSaving || !secretCode}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-white border border-[#1e73d8] rounded-lg text-[#1e73d8] font-bold text-sm hover:bg-blue-50 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <SaveIcon />
-                        {isSaving ? 'Đang lưu...' : 'Lưu mã bí mật'}
-                    </button>
+                {/* 3. Footer info */}
+                <div className="mt-12 text-center text-sm font-medium text-slate-400">
+                    <p>Mã QR này được dùng để điểm danh nhận suất ăn tại nhà ăn công ty.</p>
+                    <p className="mt-1">Vui lòng không cung cấp mã bí mật cho người khác.</p>
                 </div>
 
-            </div>
-
-            <div className="fixed bottom-4 flex flex-col items-center gap-2">
-                <div className="text-xs text-gray-400">
-                    Mã QR này được dùng để điểm danh nhận suất ăn
-                </div>
             </div>
         </div>
     );
