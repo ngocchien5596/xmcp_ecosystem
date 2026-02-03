@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout';
 import { useAuthStore } from '@/features/auth';
+import { registrationApi } from '@/features/registrations/api';
+import { setServerTimeOffset } from '@/lib/utils/date';
 
 export default function AppLayout({
     children,
@@ -11,19 +13,41 @@ export default function AppLayout({
     children: React.ReactNode;
 }) {
     const router = useRouter();
-    const { user, isAuthenticated, checkAuth } = useAuthStore();
+    const { user, isAuthenticated, checkAuth, _hasHydrated, token } = useAuthStore();
+    const [isReady, setIsReady] = useState(false);
+
+    // Wait for hydration
+    useEffect(() => {
+        if (_hasHydrated) {
+            setIsReady(true);
+        }
+    }, [_hasHydrated]);
 
     useEffect(() => {
+        if (!isReady) return;
+
         checkAuth();
-    }, [checkAuth]);
+
+        // Fetch server time to sync offset
+        registrationApi.getServerTime().then(res => {
+            if (res.success && res.data?.serverTime) {
+                setServerTimeOffset(res.data.serverTime);
+            }
+        }).catch(err => console.error('Failed to sync server time:', err));
+    }, [isReady, checkAuth]);
 
     useEffect(() => {
-        // Redirect to login if not authenticated
-        // Uncomment in production:
-        // if (!isAuthenticated) {
-        //     router.push('/login');
-        // }
-    }, [isAuthenticated, router]);
+        // Only redirect AFTER hydration is complete
+        // Use token to check for "optimistic" auth status to prevent flicker
+        if (isReady && !token) {
+            router.push('/login');
+        }
+    }, [isReady, token, router]);
+
+    // Show nothing or a loader while hydrating
+    if (!isReady) {
+        return null; // Or a unified loading spinner
+    }
 
     return (
         <AppShell

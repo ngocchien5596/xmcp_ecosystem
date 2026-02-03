@@ -2,10 +2,11 @@ export interface User {
     id: string;
     employeeCode: string;
     fullName: string;
-    email: string | null;
-    role: 'ADMIN_SYSTEM' | 'ADMIN_KITCHEN' | 'EMPLOYEE';
+    email?: string;
+    role: string;
     department: string;
     position: string;
+    secretCode?: string;
 }
 
 export interface LoginRequest {

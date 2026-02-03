@@ -1,16 +1,31 @@
-import { apiClient } from '@/lib/api';
+import { api } from '@/lib/api';
 import type { LoginRequest, LoginResponse, User } from './types';
 
+// Helper to define standard API response shape
+interface ApiResponse<T> {
+    success: boolean;
+    data: T;
+    error?: { message: string; code: string };
+}
+
 export const authApi = {
-    login: (data: LoginRequest) =>
-        apiClient.post<LoginResponse>('/auth/login', data),
+    login: async (data: LoginRequest) => {
+        const response = await api.post<any, ApiResponse<LoginResponse>>('/auth/login', data);
+        return response.data;
+    },
 
     logout: () =>
-        apiClient.post<void>('/auth/logout'),
+        api.post<any, void>('/auth/logout'),
 
-    getMe: () =>
-        apiClient.get<User>('/auth/me'),
+    getMe: async () => {
+        const response = await api.get<any, ApiResponse<User>>('/auth/me');
+        return response.data;
+    },
 
     changePassword: (currentPassword: string, newPassword: string) =>
-        apiClient.post<void>('/auth/change-password', { currentPassword, newPassword }),
+        api.post<any, ApiResponse<void>>('/auth/change-password', { currentPassword, newPassword }),
+
+    updateSecretCode: (secretCode: string) =>
+        api.post<any, ApiResponse<void>>('/auth/secret-code', { secretCode }),
 };
+

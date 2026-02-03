@@ -1,215 +1,291 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
+import { useCreateAccount } from '@/features/accounts';
+import { useDepartments, usePositions } from '@/features/system';
 
-// --- Inline SVGs ---
-
-const ImportDocIcon = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <polyline points="14 2 14 8 20 8" />
-        <line x1="12" y1="18" x2="12" y2="12" />
-        <polyline points="9 15 12 12 15 15" />
-    </svg>
-);
-
-const CloudUploadIcon = () => (
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
-        <path d="M12 12v9" />
-        <path d="m16 16-4-4-4 4" />
-    </svg>
-);
-
-const UploadArrowIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="17 8 12 3 7 8" />
-        <line x1="12" y1="3" x2="12" y2="15" />
-    </svg>
-);
-
-const DownloadIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-);
-
-const UserPlusIcon = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-        <circle cx="8.5" cy="7" r="4" />
-        <line x1="20" y1="8" x2="20" y2="14" />
-        <line x1="23" y1="11" x2="17" y2="11" />
-    </svg>
-);
-
-const IdCardIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <path d="M2 10h20" />
-        <path d="M7 15h.01" />
-        <path d="M11 15h2" />
+// Inline Icons
+const ArrowLeftIcon = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
     </svg>
 );
 
 const UserIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
         <circle cx="12" cy="7" r="4" />
     </svg>
 );
 
-const BuildingIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
-        <path d="M9 22v-4h6v4" />
-        <path d="M8 6h.01" />
-        <path d="M16 6h.01" />
-        <path d="M8 10h.01" />
-        <path d="M16 10h.01" />
-        <path d="M8 14h.01" />
-        <path d="M16 14h.01" />
+const MailIcon = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+        <polyline points="22,6 12,13 2,6" />
     </svg>
 );
 
-const ChevronDownIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 9l6 6 6-6" />
+const BadgeIcon = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
+        <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.78 4.78 4 4 0 0 1-6.74 0 4 4 0 0 1-4.78-4.78 4 4 0 0 1 0-6.74z" />
     </svg>
 );
 
-const CheckIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12" />
+const LockIcon = () => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
     </svg>
 );
 
-// --- Component ---
+export default function CreateAccountContent() {
+    const router = useRouter();
+    const createAccount = useCreateAccount();
+    const { data: departments } = useDepartments();
+    const { data: positions } = usePositions();
 
-export default function AccountCreateContent() {
+    const [formData, setFormData] = useState({
+        fullName: '',
+        employeeCode: '',
+        email: '',
+        departmentId: '',
+        positionId: '',
+        role: 'EMPLOYEE',
+        password: '',
+    });
+
+    const [error, setError] = useState<string | null>(null);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError(null);
+
+        try {
+            await createAccount.mutateAsync({
+                ...formData,
+                email: formData.email || undefined,
+                password: formData.password || undefined,
+            });
+            toast.success('Tạo tài khoản thành công!');
+            router.push('/accounts');
+        } catch (err: any) {
+            console.error(err);
+            const msg = err.response?.data?.error?.message || err.message || 'Lỗi không xác định';
+            setError(msg);
+            toast.error(`Không thể tạo tài khoản: ${msg}`);
+        }
+    };
+
+    const isSubmitting = createAccount.isPending;
+
     return (
-        <div className="w-full min-h-screen bg-[#f8fafc] px-4 py-6 flex justify-center items-start">
-            <div className="w-full max-w-[1000px] grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="w-full min-h-screen bg-[#f8fafc] px-7 py-6">
 
-                {/* LEFT CARD: Import from Excel */}
-                <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5 flex flex-col h-full">
-                    {/* Header */}
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center">
-                            <ImportDocIcon />
-                        </div>
-                        <h2 className="text-base font-bold text-gray-800">Import từ Excel</h2>
-                    </div>
-
-                    {/* Dropzone */}
-                    <div className="flex-1 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50/50 flex flex-col items-center justify-center gap-2 min-h-[180px] cursor-pointer hover:bg-blue-50/30 transition-colors">
-                        <CloudUploadIcon />
-                        <div className="text-center">
-                            <span className="text-blue-600 font-semibold text-sm">Nhấn để tải lên</span>
-                            <span className="text-gray-500 text-sm"> hoặc kéo thả file</span>
-                        </div>
-                        <p className="text-[11px] text-gray-400">XLSX, XLS (Tối đa 10MB)</p>
-                    </div>
-
-                    {/* Template Link */}
-                    <div className="mt-3 mb-4">
-                        <a href="#" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 hover:underline text-sm font-medium">
-                            <DownloadIcon />
-                            Tải file mẫu (.xlsx)
-                        </a>
-                    </div>
-
-                    {/* Divider */}
-                    <div className="h-px bg-gray-100 mb-4"></div>
-
-                    {/* Action Button */}
-                    <button className="w-full h-10 bg-[#1e73d8] hover:bg-blue-700 text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-colors text-sm">
-                        <UploadArrowIcon />
-                        Import dữ liệu
-                    </button>
+            {/* 2) PAGE HEADER */}
+            <div className="flex items-center gap-4 mb-8">
+                <Link href="/accounts" className="w-10 h-10 flex items-center justify-center bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shadow-sm">
+                    <ArrowLeftIcon />
+                </Link>
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Cấp tài khoản mới</h1>
+                    <p className="text-[15px] text-gray-500">Tạo tài khoản cho nhân viên mới vào hệ thống</p>
                 </div>
+            </div>
 
-                {/* RIGHT CARD: Manual Create */}
-                <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-5 flex flex-col h-full">
-                    {/* Header */}
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="w-9 h-9 rounded-full bg-emerald-50 flex items-center justify-center">
-                            <UserPlusIcon />
-                        </div>
-                        <h2 className="text-base font-bold text-gray-800">Tạo thủ công</h2>
+            {/* 3) MAIN FORM */}
+            <div className="max-w-3xl mx-auto">
+                <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+
+                    {/* Form Header */}
+                    <div className="px-8 py-6 border-b border-gray-100 bg-gray-50/50">
+                        <h2 className="text-lg font-bold text-gray-900">Thông tin nhân viên</h2>
+                        <p className="text-sm text-gray-500 mt-1">Vui lòng điền đầy đủ các thông tin bắt buộc (*)</p>
                     </div>
 
-                    {/* Form Fields */}
-                    <div className="flex-1 space-y-3">
-                        {/* Employee Code */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">Mã nhân viên</label>
-                            <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                    <IdCardIcon />
-                                </div>
-                                <input
-                                    type="text"
-                                    placeholder="VD: NV001"
-                                    className="w-full h-10 pl-9 pr-3 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder-gray-400"
-                                />
+                    {/* Error Message */}
+                    {error && (
+                        <div className="px-8 pt-6">
+                            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative" role="alert">
+                                <span className="block sm:inline">{error}</span>
                             </div>
                         </div>
+                    )}
 
-                        {/* Full Name */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">Họ và tên</label>
-                            <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                    <UserIcon />
+                    <div className="p-8 space-y-8">
+                        {/* Section 1: Basic Info */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                            {/* Full Name */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700">Họ và tên <span className="text-red-500">*</span></label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <UserIcon />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        name="fullName"
+                                        required
+                                        value={formData.fullName}
+                                        onChange={handleChange}
+                                        className="block w-full h-11 pl-10 pr-3 border border-gray-200 rounded-lg text-[15px] text-gray-900 focus:outline-none focus:border-blue-500 transition-colors bg-gray-50 focus:bg-white"
+                                        placeholder="Nhập họ tên nhân viên"
+                                    />
                                 </div>
-                                <input
-                                    type="text"
-                                    placeholder="Nguyễn Văn A"
-                                    className="w-full h-10 pl-9 pr-3 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder-gray-400"
-                                />
                             </div>
+
+                            {/* Employee Code */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700">Mã nhân viên <span className="text-red-500">*</span></label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <BadgeIcon />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        name="employeeCode"
+                                        required
+                                        value={formData.employeeCode}
+                                        onChange={handleChange}
+                                        className="block w-full h-11 pl-10 pr-3 border border-gray-200 rounded-lg text-[15px] text-gray-900 focus:outline-none focus:border-blue-500 transition-colors bg-gray-50 focus:bg-white"
+                                        placeholder="VD: NV001"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Email */}
+                            <div className="space-y-2 md:col-span-2">
+                                <label className="text-sm font-semibold text-gray-700">Email</label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <MailIcon />
+                                    </div>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        className="block w-full h-11 pl-10 pr-3 border border-gray-200 rounded-lg text-[15px] text-gray-900 focus:outline-none focus:border-blue-500 transition-colors bg-gray-50 focus:bg-white"
+                                        placeholder="example@company.com"
+                                    />
+                                </div>
+                            </div>
+
                         </div>
 
-                        {/* Department */}
-                        <div>
-                            <label className="block text-xs font-medium text-gray-700 mb-1">Phòng ban</label>
-                            <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                                    <BuildingIcon />
-                                </div>
+                        <hr className="border-gray-100" />
+
+                        {/* Section 2: Organization */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                            {/* Department */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700">Phòng ban <span className="text-red-500">*</span></label>
                                 <select
-                                    className="w-full h-10 pl-9 pr-9 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 appearance-none cursor-pointer transition-all"
-                                    defaultValue=""
+                                    name="departmentId"
+                                    required
+                                    value={formData.departmentId}
+                                    onChange={handleChange}
+                                    className="block w-full h-11 px-3 border border-gray-200 rounded-lg text-[15px] text-gray-900 focus:outline-none focus:border-blue-500 transition-colors bg-gray-50 focus:bg-white cursor-pointer"
                                 >
-                                    <option value="" disabled>Chọn phòng ban</option>
-                                    <option value="cntt">Phòng CNTT</option>
-                                    <option value="hcns">Phòng HCNS</option>
+                                    <option value="">Chọn phòng ban</option>
+                                    {departments?.map(dept => (
+                                        <option key={dept.id} value={dept.id}>{dept.name}</option>
+                                    ))}
                                 </select>
-                                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
-                                    <ChevronDownIcon />
-                                </div>
                             </div>
+
+                            {/* Position */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700">Chức vụ <span className="text-red-500">*</span></label>
+                                <select
+                                    name="positionId"
+                                    required
+                                    value={formData.positionId}
+                                    onChange={handleChange}
+                                    className="block w-full h-11 px-3 border border-gray-200 rounded-lg text-[15px] text-gray-900 focus:outline-none focus:border-blue-500 transition-colors bg-gray-50 focus:bg-white cursor-pointer"
+                                    disabled={!formData.departmentId}
+                                >
+                                    <option value="">Chọn chức vụ</option>
+                                    {positions?.map(pos => (
+                                        <option key={pos.id} value={pos.id}>{pos.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+
                         </div>
+
+                        <hr className="border-gray-100" />
+
+                        {/* Section 3: Account Setting */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                            {/* Role */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700">Vai trò hệ thống</label>
+                                <select
+                                    name="role"
+                                    value={formData.role}
+                                    onChange={handleChange}
+                                    className="block w-full h-11 px-3 border border-gray-200 rounded-lg text-[15px] text-gray-900 focus:outline-none focus:border-blue-500 transition-colors bg-gray-50 focus:bg-white cursor-pointer"
+                                >
+                                    <option value="EMPLOYEE">NHÂN VIÊN (MẶC ĐỊNH)</option>
+                                    <option value="ADMIN_SYSTEM">ADMIN HỆ THỐNG</option>
+                                    <option value="ADMIN_KITCHEN">ADMIN NHÀ ĂN</option>
+                                    <option value="HR">NHÂN SỰ (HR)</option>
+                                </select>
+                            </div>
+
+                            {/* Password (Optional) */}
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700">Mật khẩu khởi tạo</label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <LockIcon />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        name="password"
+                                        value={formData.password}
+                                        onChange={handleChange}
+                                        className="block w-full h-11 pl-10 pr-3 border border-gray-200 rounded-lg text-[15px] text-gray-900 focus:outline-none focus:border-blue-500 transition-colors bg-gray-50 focus:bg-white"
+                                        placeholder="Mặc định: 123456"
+                                    />
+                                </div>
+                                <p className="text-xs text-gray-500 mt-1">Để trống nếu muốn sử dụng mật khẩu mặc định.</p>
+                            </div>
+
+                        </div>
+
                     </div>
 
-                    {/* Divider */}
-                    <div className="h-px bg-gray-100 my-4"></div>
-
-                    {/* Action Buttons */}
-                    <div className="space-y-2">
-                        <button className="w-full h-9 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg transition-colors text-sm">
-                            Lưu nháp
-                        </button>
-                        <button className="w-full h-10 bg-[#1e73d8] hover:bg-blue-700 text-white font-bold rounded-lg flex items-center justify-center gap-2 transition-colors text-sm">
-                            <CheckIcon />
-                            Thêm tài khoản
+                    {/* Form Footer */}
+                    <div className="px-8 py-6 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-4">
+                        <Link
+                            href="/accounts"
+                            className="px-6 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-lg transition-colors shadow-sm text-sm"
+                        >
+                            Hủy bỏ
+                        </Link>
+                        <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="px-6 py-2.5 bg-[#1e73d8] hover:bg-blue-700 text-white font-bold rounded-lg transition-colors shadow-sm text-sm flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                        >
+                            {isSubmitting ? 'Đang xử lý...' : 'Xác nhận cấp tài khoản'}
                         </button>
                     </div>
-                </div>
+
+                </form>
             </div>
         </div>
     );

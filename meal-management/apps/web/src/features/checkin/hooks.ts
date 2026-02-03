@@ -1,32 +1,41 @@
-'use client';
-
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { checkinApi } from './api';
-import type { CheckInRequest } from './types';
+import toast from 'react-hot-toast';
 
-export function useCheckin() {
+export const useManualCheckin = () => {
     const queryClient = useQueryClient();
-
     return useMutation({
-        mutationFn: (data: CheckInRequest) => checkinApi.checkin(data),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['checkin-records'] });
-            queryClient.invalidateQueries({ queryKey: ['today-stats'] });
+        mutationFn: checkinApi.manualCheckin,
+        onSuccess: (response, variables) => {
+            if (response.success) {
+                toast.success('Check-in thành công!');
+                queryClient.invalidateQueries({ queryKey: ['meal', variables.mealEventId] });
+            } else {
+                toast.error(response.error || 'Check-in thất bại');
+            }
         },
+        onError: (err: any) => {
+            const message = err.response?.data?.error || 'Có lỗi xảy ra khi check-in';
+            toast.error(message);
+        }
     });
-}
+};
 
-export function useCheckinRecords(date: string) {
-    return useQuery({
-        queryKey: ['checkin-records', date],
-        queryFn: () => checkinApi.getRecords(date),
+export const useScanEmployee = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: checkinApi.scanEmployee,
+        onSuccess: (response, variables) => {
+            if (response.success) {
+                toast.success('Quét mã thành công!');
+                queryClient.invalidateQueries({ queryKey: ['meal', variables.mealEventId] });
+            } else {
+                toast.error(response.error || 'Quét mã thất bại');
+            }
+        },
+        onError: (err: any) => {
+            const message = err.response?.data?.error || 'Có lỗi xảy ra khi quét mã';
+            toast.error(message);
+        }
     });
-}
-
-export function useTodayStats() {
-    return useQuery({
-        queryKey: ['today-stats'],
-        queryFn: () => checkinApi.getTodayStats(),
-        refetchInterval: 30000, // Refetch every 30 seconds
-    });
-}
+};

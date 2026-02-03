@@ -45,7 +45,8 @@ pnpm install
 
 ### 3. Setup Database
 
-```bash
+```bash40
+
 cd apps/api
 pnpm prisma migrate dev
 pnpm prisma db seed

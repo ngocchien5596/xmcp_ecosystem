@@ -1,102 +1,107 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import { cn } from '@/lib/utils/cn';
 
 const CUTOFF_HOUR = 16;
 const MEAL_PRICE = 25000; // VND per meal
 
-// Helper to check if a date is available for registration
-const isDateAvailable = (dayDate: Date, now: Date): boolean => {
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const checkDate = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate());
+// --- Updated Premium Icons ---
 
-    if (checkDate < today) return false;
-    if (checkDate.getTime() === today.getTime() && now.getHours() >= CUTOFF_HOUR) return false;
-    return true;
-};
-
-// Check if date is today
-const isToday = (dayDate: Date, now: Date): boolean => {
-    return (
-        dayDate.getDate() === now.getDate() &&
-        dayDate.getMonth() === now.getMonth() &&
-        dayDate.getFullYear() === now.getFullYear()
-    );
-};
-
-// Get number of days in a month
-const getDaysInMonth = (year: number, month: number): number => {
-    return new Date(year, month + 1, 0).getDate();
-};
-
-// Get the day of week for the first day of month (0 = Sunday, 1 = Monday, etc.)
-const getFirstDayOfMonth = (year: number, month: number): number => {
-    return new Date(year, month, 1).getDay();
-};
-
-// Icons
-const ChevronLeft = ({ className = "w-4 h-4" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M15 18l-6-6 6-6" />
+const ChevronLeft = ({ className = "w-5 h-5" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m15 18-6-6 6-6" />
     </svg>
 );
 
-const ChevronRight = ({ className = "w-4 h-4" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M9 18l6-6-6-6" />
+const ChevronRight = ({ className = "w-5 h-5" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m9 18 6-6-6-6" />
     </svg>
 );
 
 const ChevronDown = ({ className = "w-4 h-4" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M6 9l6 6 6-6" />
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m6 9 6 6 6-6" />
     </svg>
 );
 
-const UtensildIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z" />
+const CalendarIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+        <line x1="16" x2="16" y1="2" y2="6" />
+        <line x1="8" x2="8" y1="2" y2="6" />
+        <line x1="3" x2="21" y1="10" y2="10" />
     </svg>
 );
 
-const XIcon = ({ className = "w-3 h-3" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+const SunIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
     </svg>
 );
 
-const CheckIcon = ({ className = "w-3 h-3" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+const MoonIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
     </svg>
 );
 
-const PlusIcon = ({ className = "w-3 h-3" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+const UtensilsIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
     </svg>
 );
 
-// Sun icon - matches design: circle with radiating lines
-const SunIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">
-        <circle cx="8" cy="8" r="2" fill="currentColor" />
-        <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" />
+const CreditCardIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="20" height="14" x="2" y="5" rx="2" />
+        <line x1="2" x2="22" y1="10" y2="10" />
     </svg>
 );
 
-// Moon icon - matches design: crescent shape
-const MoonIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <path d="M13.5 9.5c-1.5 1.5-4 2-6 1s-3-3-2.5-5c-2 1-3 3.5-2.5 6 .5 2.5 3 4.5 5.5 4.5s4.5-1.5 5.5-4c.5-1 .5-2 0-2.5z" fill="currentColor" />
+const XIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 6 6 18" /><path d="m6 6 12 12" />
     </svg>
 );
 
-const MoneyIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-        <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+const CheckIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 6 9 17l-5-5" />
     </svg>
 );
+
+const PlusIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12h14" /><path d="M12 5v14" />
+    </svg>
+);
+
+// --- Helper Logic ---
+
+const isDateAvailable = (dayDate: Date, now: Date): boolean => {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const checkDate = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate());
+
+    const diffTime = checkDate.getTime() - today.getTime();
+    const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 1) return false; // Không cho phép ngày quá khứ hoặc hôm nay
+    if (diffDays === 1) {
+        // Ngày mai: chỉ cho phép nếu trước 16:00 hôm nay
+        return now.getHours() < CUTOFF_HOUR;
+    }
+    return true; // Các ngày xa hơn: cho phép
+};
+
+const isToday = (dayDate: Date, now: Date): boolean => {
+    return dayDate.getDate() === now.getDate() && dayDate.getMonth() === now.getMonth() && dayDate.getFullYear() === now.getFullYear();
+};
+
+const getDaysInMonth = (year: number, month: number): number => new Date(year, month + 1, 0).getDate();
+const getFirstDayOfMonth = (year: number, month: number): number => new Date(year, month, 1).getDay();
 
 // Types
 type MealState = 'eaten' | 'skipped' | 'missed' | 'registered' | 'available' | null;
@@ -111,400 +116,337 @@ interface DayData {
     dinner: MealState;
 }
 
-// Generate calendar data for any month
 const generateCalendarData = (year: number, month: number, now: Date): DayData[] => {
     const data: DayData[] = [];
     const daysInMonth = getDaysInMonth(year, month);
     const firstDayOfMonth = getFirstDayOfMonth(year, month);
-
-    // Adjust for Monday start (0 = Monday, 6 = Sunday)
     const adjustedFirstDay = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1;
 
-    // Previous month days
     const prevMonth = month === 0 ? 11 : month - 1;
     const prevYear = month === 0 ? year - 1 : year;
     const daysInPrevMonth = getDaysInMonth(prevYear, prevMonth);
 
     for (let i = adjustedFirstDay - 1; i >= 0; i--) {
         const day = daysInPrevMonth - i;
-        data.push({
-            day,
-            date: new Date(prevYear, prevMonth, day),
-            prevMonth: true,
-            disabled: true,
-            lunch: null,
-            dinner: null
-        });
+        data.push({ day, date: new Date(prevYear, prevMonth, day), prevMonth: true, disabled: true, lunch: null, dinner: null });
     }
 
-    // Current month days
     for (let d = 1; d <= daysInMonth; d++) {
         const date = new Date(year, month, d);
-        const available = isDateAvailable(date, now);
-        const isTodayDate = isToday(date, now);
-
-        if (!available && !isTodayDate) {
-            // Past days - simulate some random states for demo
-            const random = (d * 7) % 10;
-            if (random < 6) {
-                data.push({ day: d, date, lunch: 'eaten', dinner: 'eaten' });
-            } else if (random < 8) {
-                data.push({ day: d, date, lunch: 'eaten', dinner: 'missed' });
-            } else {
-                data.push({ day: d, date, lunch: 'skipped', dinner: 'missed' });
-            }
-        } else if (isTodayDate) {
-            data.push({ day: d, date, lunch: 'registered', dinner: 'available' });
-        } else {
-            // Future days - available for registration
-            data.push({ day: d, date, lunch: 'available', dinner: 'available' });
-        }
+        const canReg = isDateAvailable(date, now);
+        // Default to 'available' if can still register, 'missed' if past cutoff
+        const defaultState = canReg ? 'available' : 'missed';
+        data.push({ day: d, date, lunch: defaultState, dinner: defaultState });
     }
 
-    // Next month days to complete the grid (6 rows x 7 days = 42)
     const totalCells = 42;
     const remaining = totalCells - data.length;
     const nextMonth = month === 11 ? 0 : month + 1;
     const nextYear = month === 11 ? year + 1 : year;
 
     for (let d = 1; d <= remaining; d++) {
-        data.push({
-            day: d,
-            date: new Date(nextYear, nextMonth, d),
-            nextMonth: true,
-            disabled: true,
-            lunch: null,
-            dinner: null
-        });
+        data.push({ day: d, date: new Date(nextYear, nextMonth, d), nextMonth: true, disabled: true, lunch: null, dinner: null });
     }
-
     return data;
 };
 
-// Calculate KPI from calendar data
-// Note: totalMissed only counts 'skipped' (red X) - meals that were registered but user didn't show up
-// 'missed' (gray X) = not registered, doesn't count towards penalty
 const calculateKPI = (calendarData: DayData[]) => {
-    let totalEaten = 0;
-    let totalSkipped = 0; // Only red X (skipped)
-    let totalRegistered = 0;
-
+    let totalEaten = 0, totalSkipped = 0, totalRegistered = 0;
     calendarData.forEach(day => {
         if (day.prevMonth || day.nextMonth || day.disabled) return;
-
-        // Count lunch
-        if (day.lunch === 'eaten') totalEaten++;
-        else if (day.lunch === 'skipped') totalSkipped++;
-        else if (day.lunch === 'registered') totalRegistered++;
-
-        // Count dinner
-        if (day.dinner === 'eaten') totalEaten++;
-        else if (day.dinner === 'skipped') totalSkipped++;
-        else if (day.dinner === 'registered') totalRegistered++;
+        ['lunch', 'dinner'].forEach(m => {
+            const state = m === 'lunch' ? day.lunch : day.dinner;
+            if (state === 'eaten') totalEaten++;
+            else if (state === 'skipped') totalSkipped++;
+            else if (state === 'registered') totalRegistered++;
+        });
     });
-
-    const totalCost = totalEaten * MEAL_PRICE;
-
-    return { totalEaten, totalSkipped, totalRegistered, totalCost };
+    return { totalEaten, totalSkipped, totalRegistered, totalCost: totalEaten * MEAL_PRICE };
 };
 
-// Format number with leading zero
-const formatNumber = (num: number): string => {
-    return num.toString().padStart(2, '0');
-};
+const formatNumber = (num: number): string => num.toString().padStart(2, '0');
+const formatCurrency = (amount: number): string => new Intl.NumberFormat('vi-VN').format(amount);
 
-// Format currency
-const formatCurrency = (amount: number): string => {
-    return new Intl.NumberFormat('vi-VN').format(amount);
-};
+const MONTH_NAMES = ['Tháng 01', 'Tháng 02', 'Tháng 03', 'Tháng 04', 'Tháng 05', 'Tháng 06', 'Tháng 07', 'Tháng 08', 'Tháng 09', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
 
-// Vietnamese month names
-const MONTH_NAMES = [
-    'Tháng 01', 'Tháng 02', 'Tháng 03', 'Tháng 04',
-    'Tháng 05', 'Tháng 06', 'Tháng 07', 'Tháng 08',
-    'Tháng 09', 'Tháng 10', 'Tháng 11', 'Tháng 12'
-];
+// --- Day Cell Component ---
 
-// Day cell component
-const DayCell = ({
-    data,
-    now,
-    onToggle
-}: {
-    data: DayData;
-    now: Date;
-    onToggle: (day: number, meal: 'lunch' | 'dinner') => void;
-}) => {
+const DayCell = ({ data, now, onToggle }: { data: DayData; now: Date; onToggle: (day: number, meal: 'lunch' | 'dinner') => void; }) => {
     const { day, date, disabled, prevMonth, nextMonth, lunch, dinner } = data;
-
     const available = !prevMonth && !nextMonth && !disabled && isDateAvailable(date, now);
     const isTodayDate = !prevMonth && !nextMonth && isToday(date, now);
-
-    const getBgClass = () => {
-        if (prevMonth || nextMonth || disabled) return 'bg-gray-100';
-        if (!available && !isTodayDate) return 'bg-gray-50';
-        return 'bg-white shadow-sm';
-    };
 
     const getButton = (type: MealState, meal: 'lunch' | 'dinner') => {
         if (prevMonth || nextMonth || disabled) return null;
 
-        if (!available && !isTodayDate) {
-            if (type === 'eaten') {
-                return (
-                    <div className="w-10 h-10 bg-emerald-500 rounded-md flex items-center justify-center">
-                        <UtensildIcon className="w-5 h-5 text-white" />
-                    </div>
-                );
-            }
-            if (type === 'skipped') {
-                return (
-                    <div className="w-10 h-10 bg-red-500 rounded-md flex items-center justify-center">
-                        <XIcon className="w-5 h-5 text-white" />
-                    </div>
-                );
-            }
-            if (type === 'missed') {
-                return (
-                    <div className="w-10 h-10 bg-gray-300 rounded-md flex items-center justify-center">
-                        <XIcon className="w-5 h-5 text-gray-500" />
-                    </div>
-                );
-            }
-            return (
-                <div className="w-10 h-10 bg-gray-300 rounded-md flex items-center justify-center">
-                    <XIcon className="w-5 h-5 text-gray-500" />
-                </div>
-            );
-        }
+        // 1. Explicit States (Priority)
+        if (type === 'eaten') return <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-100 ring-2 ring-white group-hover:scale-110 transition-transform"><UtensilsIcon className="w-5 h-5 text-white" /></div>;
+        if (type === 'skipped') return <div className="w-10 h-10 bg-rose-500 rounded-xl flex items-center justify-center shadow-lg shadow-rose-100 ring-2 ring-white group-hover:scale-110 transition-transform"><XIcon className="w-5 h-5 text-white" /></div>;
 
         if (type === 'registered') {
             return (
-                <button
-                    onClick={() => onToggle(day, meal)}
-                    className="w-10 h-10 bg-blue-500 rounded-md flex items-center justify-center cursor-pointer hover:bg-blue-600 transition-colors"
-                >
+                <button onClick={() => onToggle(day, meal)} className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center cursor-pointer hover:bg-blue-700 hover:scale-110 transition-all shadow-lg shadow-blue-100 ring-2 ring-white">
                     <CheckIcon className="w-5 h-5 text-white" />
                 </button>
             );
         }
 
-        return (
-            <button
-                onClick={() => onToggle(day, meal)}
-                className="w-10 h-10 bg-gray-200 rounded-md flex items-center justify-center cursor-pointer hover:bg-gray-300 transition-colors"
-            >
-                <PlusIcon className="w-5 h-5 text-gray-500" />
-            </button>
-        );
+        // 2. Availability / Fallback
+        if (available || isTodayDate) {
+            return (
+                <button onClick={() => onToggle(day, meal)} className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center cursor-pointer hover:bg-slate-200 hover:scale-110 transition-all ring-2 ring-white group">
+                    <PlusIcon className="w-5 h-5 text-slate-400 group-hover:text-slate-600" />
+                </button>
+            );
+        }
+
+        // 3. Unavailable / Past
+        return <div className="w-10 h-10 bg-slate-200 rounded-xl flex items-center justify-center ring-2 ring-white"><XIcon className="w-5 h-5 text-slate-400" /></div>;
     };
 
     return (
-        <div className={`${getBgClass()} rounded-lg border border-gray-200 p-2.5 min-h-[100px] relative flex flex-col ${!available && !prevMonth && !nextMonth && !disabled && !isTodayDate ? 'opacity-70' : ''}`}>
-            {/* Top row: Date number + indicator dots */}
-            <div className="flex items-start justify-between">
-                <div className={`text-base font-semibold ${prevMonth || nextMonth || disabled ? 'text-gray-400' : available || isTodayDate ? 'text-gray-800' : 'text-gray-500'}`}>
+        <div className={cn(
+            "group min-h-[110px] p-3 rounded-2xl border transition-all duration-300 relative flex flex-col gap-2",
+            isTodayDate ? "bg-white border-blue-200 shadow-xl shadow-blue-50 z-10 scale-[1.02]" :
+                available ? "bg-white border-slate-100 hover:border-blue-100 hover:shadow-lg hover:shadow-slate-100" :
+                    "bg-slate-50/50 border-transparent opacity-60"
+        )}>
+            <div className="flex justify-between items-start">
+                <span className={cn(
+                    "text-lg font-bold tracking-tight",
+                    isTodayDate ? "text-blue-600" : available ? "text-slate-800" : "text-slate-400"
+                )}>
                     {day}
-                </div>
-                {isTodayDate && (
-                    <span className="bg-blue-500 text-white text-[10px] px-1.5 py-0.5 rounded font-medium">
-                        TODAY
-                    </span>
-                )}
+                </span>
+                {isTodayDate && <span className="text-[10px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full tracking-tighter">HÔM NAY</span>}
             </div>
 
-            {/* Meal indicator icons - centered above action buttons */}
-            {!prevMonth && !nextMonth && !disabled && (
-                <div className="flex items-center justify-center gap-6 mt-1 text-gray-400">
-                    <SunIcon className="w-3.5 h-3.5" />
-                    <MoonIcon className="w-3.5 h-3.5" />
+            <div className="flex-1 flex flex-col justify-end gap-3 mt-1">
+                <div className="flex items-center justify-center gap-2">
+                    <div className="flex flex-col items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">Trưa</span>
+                        {getButton(lunch, 'lunch')}
+                    </div>
+                    <div className="w-px h-8 bg-slate-100 mx-1 mt-4" />
+                    <div className="flex flex-col items-center gap-1.5">
+                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-none">Tối</span>
+                        {getButton(dinner, 'dinner')}
+                    </div>
                 </div>
-            )}
-
-            {/* Action buttons - centered at bottom */}
-            {!prevMonth && !nextMonth && !disabled && (
-                <div className="flex gap-2 justify-center mt-auto pt-2">
-                    {getButton(lunch, 'lunch')}
-                    {getButton(dinner, 'dinner')}
-                </div>
-            )}
+            </div>
         </div>
     );
 };
 
+// --- Main Dashboard Page ---
+
+// --- Main Dashboard Page ---
+
+import { useRegistrationCalendar, useToggleRegistration } from '@/features/registrations/hooks';
+import { QuickRegisterModal } from '@/features/registrations/components/QuickRegisterModal';
+import { registrationApi } from '@/features/registrations/api';
+
 export default function DashboardPage() {
     const [mounted, setMounted] = useState(false);
-    // Use real system time
     const [currentTime, setCurrentTime] = useState(() => new Date());
     const [selectedYear, setSelectedYear] = useState(() => new Date().getFullYear());
     const [selectedMonth, setSelectedMonth] = useState(() => new Date().getMonth());
-    const [calendarData, setCalendarData] = useState<DayData[]>([]);
+    const [isPresetOpen, setIsPresetOpen] = useState(false);
 
+    // API Data
+    const { data: apiResponse, isLoading } = useRegistrationCalendar(selectedYear, selectedMonth);
+    const toggleReg = useToggleRegistration();
+
+    // Sync with server time and update every minute
     useEffect(() => {
         setMounted(true);
-        console.log('Dashboard mounted');
-    }, []);
 
-    // Initialize calendar data
-    useEffect(() => {
-        setCalendarData(generateCalendarData(selectedYear, selectedMonth, currentTime));
-    }, [selectedYear, selectedMonth, currentTime]);
+        // Initial sync
+        registrationApi.getServerTime().then(res => {
+            if (res.success && res.data?.serverTime) {
+                setCurrentTime(new Date(res.data.serverTime));
+            }
+        });
 
-    // Update current time every minute
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setCurrentTime(new Date());
+        const timer = setInterval(() => {
+            setCurrentTime(prev => new Date(prev.getTime() + 60000));
         }, 60000);
-        return () => clearInterval(interval);
+        return () => clearInterval(timer);
     }, []);
 
-    // Calculate KPIs
+    // Merge API data with calendar structure
+    const calendarData = useMemo(() => {
+        const baseData = generateCalendarData(selectedYear, selectedMonth, currentTime);
+        if (!apiResponse || apiResponse.length === 0) return baseData;
+
+        const events = apiResponse;
+
+        return baseData.map(day => {
+            if (day.prevMonth || day.nextMonth || day.disabled) return day;
+
+            const dayEvents = events.filter((e: any) => {
+                const eDate = new Date(e.mealDate);
+                return eDate.getDate() === day.day &&
+                    eDate.getMonth() === selectedMonth &&
+                    eDate.getFullYear() === selectedYear;
+            });
+
+            const lunchEvent = dayEvents.find((e: any) => e.mealType === 'LUNCH');
+            const dinnerEvent = dayEvents.find((e: any) => e.mealType === 'DINNER');
+
+            const getMealState = (event: any, date: Date): MealState => {
+                const available = isDateAvailable(date, currentTime);
+                const isTodayDate = isToday(date, currentTime);
+                const isCompleted = event?.status === 'COMPLETED';
+                // Filter only active registrations
+                const hasReg = event?.registrations?.some((r: any) => !r.isCancelled);
+                const hasCheckin = event?.checkins?.length > 0;
+
+                // 1. If no active registration, it's either available (future) or missed (past)
+                if (!hasReg) {
+                    return (available || isTodayDate) ? 'available' : 'missed';
+                }
+
+                // 2. If has registration, check if eaten
+                if (hasCheckin) return 'eaten';
+
+                // 3. If has registration but not eaten
+                // If meal is COMPLETED (ended), then it is Skipped (Red X)
+                if (isCompleted) return 'skipped';
+
+                if (available || isTodayDate) return 'registered';
+                return 'skipped';
+            };
+
+            return {
+                ...day,
+                lunch: getMealState(lunchEvent, day.date),
+                dinner: getMealState(dinnerEvent, day.date)
+            };
+        });
+    }, [selectedYear, selectedMonth, apiResponse, currentTime]);
+
     const kpi = useMemo(() => calculateKPI(calendarData), [calendarData]);
 
-    const handlePrevMonth = () => {
-        if (selectedMonth === 0) {
-            setSelectedMonth(11);
-            setSelectedYear(prev => prev - 1);
-        } else {
-            setSelectedMonth(prev => prev - 1);
-        }
+    const handleMonthChange = (offset: number) => {
+        if (selectedMonth + offset < 0) { setSelectedMonth(11); setSelectedYear(prev => prev - 1); }
+        else if (selectedMonth + offset > 11) { setSelectedMonth(0); setSelectedYear(prev => prev + 1); }
+        else { setSelectedMonth(prev => prev + offset); }
     };
 
-    const handleNextMonth = () => {
-        if (selectedMonth === 11) {
-            setSelectedMonth(0);
-            setSelectedYear(prev => prev + 1);
-        } else {
-            setSelectedMonth(prev => prev + 1);
-        }
+    const handleToggle = async (day: number, meal: 'lunch' | 'dinner') => {
+        // Create date string manually to avoid toISOString() timezone shift (UTC issue)
+        const year = selectedYear;
+        const month = String(selectedMonth + 1).padStart(2, '0');
+        const dayStr = String(day).padStart(2, '0');
+        const dateStr = `${year}-${month}-${dayStr}`;
+
+        const mealType = meal.toUpperCase() as 'LUNCH' | 'DINNER';
+        await toggleReg.mutateAsync({ date: dateStr, mealType });
     };
 
-    const handleToggle = (day: number, meal: 'lunch' | 'dinner') => {
-        setCalendarData(prev => prev.map(d => {
-            if (d.day === day && !d.prevMonth && !d.nextMonth && !d.disabled) {
-                const current = meal === 'lunch' ? d.lunch : d.dinner;
-                const newState: MealState = current === 'registered' ? 'available' : 'registered';
-                return { ...d, [meal]: newState };
-            }
-            return d;
-        }));
-    };
-
-    const weekdays = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
-
-    if (!mounted) {
-        return <div className="p-8 text-center text-gray-500">Đang tải dashboard...</div>;
-    }
+    if (!mounted) return <div className="p-12 text-center text-slate-400 font-medium">Đang khởi tạo lịch biểu...</div>;
 
     return (
-        <div className="max-w-5xl mx-auto">
-            {/* Top Controls */}
-            <div className="flex items-center justify-between mb-6">
-                <div className="w-[180px]"></div>
+        <div className="w-full min-h-screen bg-[#f8fafc] px-4 pb-12 animate-in fade-in duration-700">
+            <div className="max-w-[1280px] mx-auto pt-6">
+                {/* 1. Header & Controls */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                            <CalendarIcon className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-black text-slate-900 leading-none">Lịch Ăn Của Tôi</h1>
+                            <p className="text-sm text-slate-500 mt-1.5 font-medium">Quản lý đăng ký suất ăn hàng ngày</p>
+                        </div>
+                    </div>
 
-                {/* Month Selector */}
-                <div className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg bg-white">
+                    <div className="flex items-center gap-3 bg-white p-1.5 rounded-2xl border border-slate-100 shadow-sm">
+                        <button onClick={() => handleMonthChange(-1)} className="p-2 hover:bg-slate-50 rounded-xl transition-colors text-slate-400 hover:text-blue-600">
+                            <ChevronLeft />
+                        </button>
+                        <div className="px-4 text-center min-w-[140px]">
+                            <div className="font-bold text-slate-900 text-lg leading-tight">{MONTH_NAMES[selectedMonth]}</div>
+                            <div className="text-[11px] font-black text-slate-400 uppercase tracking-widest">{selectedYear}</div>
+                        </div>
+                        <button onClick={() => handleMonthChange(1)} className="p-2 hover:bg-slate-50 rounded-xl transition-colors text-slate-400 hover:text-blue-600">
+                            <ChevronRight />
+                        </button>
+                    </div>
+
                     <button
-                        onClick={handlePrevMonth}
-                        className="p-1 hover:bg-gray-100 rounded cursor-pointer transition-colors"
+                        onClick={() => setIsPresetOpen(true)}
+                        className="h-12 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
                     >
-                        <ChevronLeft className="w-5 h-5 text-gray-500" />
-                    </button>
-                    <div className="text-center px-4 min-w-[120px]">
-                        <div className="font-bold text-gray-900">{MONTH_NAMES[selectedMonth]}</div>
-                        <div className="text-sm text-gray-500">Năm {selectedYear}</div>
-                    </div>
-                    <button
-                        onClick={handleNextMonth}
-                        className="p-1 hover:bg-gray-100 rounded cursor-pointer transition-colors"
-                    >
-                        <ChevronRight className="w-5 h-5 text-gray-500" />
+                        Đăng ký nhanh <ChevronDown />
                     </button>
                 </div>
 
-                {/* Quick Register */}
-                <div className="flex items-center gap-3 w-[180px] justify-end">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg bg-white hover:bg-gray-50 cursor-pointer transition-colors">
-                        <span className="text-gray-700">Đăng ký nhanh</span>
-                        <ChevronDown className="w-4 h-4 text-gray-500" />
-                    </button>
-                </div>
-            </div>
-
-            {/* KPI Cards */}
-            <div className="grid grid-cols-3 gap-4 mb-6">
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex">
-                    <div className="w-1.5 bg-emerald-500"></div>
-                    <div className="flex-1 p-4 flex items-center justify-between">
-                        <div>
-                            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                TỔNG BỮA ĐÃ ĂN
+                {/* 2. KPI Section */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    {[
+                        { label: 'Bữa đã ăn', value: formatNumber(kpi.totalEaten), color: 'emerald', icon: <UtensilsIcon className="w-5 h-5" /> },
+                        { label: 'Bữa bỏ lỡ', value: formatNumber(kpi.totalSkipped), color: 'rose', icon: <XIcon className="w-5 h-5" /> },
+                        { label: 'Tổng tiền', value: formatCurrency(kpi.totalCost), color: 'blue', icon: <CreditCardIcon className="w-5 h-5" />, large: true },
+                    ].map((item, idx) => (
+                        <div key={idx} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+                            <div className={cn(
+                                "w-10 h-10 rounded-xl flex items-center justify-center shrink-0",
+                                item.color === 'emerald' ? "bg-emerald-50 text-emerald-600" : item.color === 'rose' ? "bg-rose-50 text-rose-600" : "bg-blue-50 text-blue-600"
+                            )}>
+                                {item.icon}
                             </div>
-                            <div className="text-4xl font-bold text-emerald-500 mt-1">
-                                {formatNumber(kpi.totalEaten)}
+                            <div className="flex items-center gap-3">
+                                <span className={cn(
+                                    "font-black tracking-tight",
+                                    item.large ? "text-xl" : "text-2xl",
+                                    item.color === 'emerald' ? "text-emerald-600" : item.color === 'rose' ? "text-rose-600" : "text-blue-600"
+                                )}>{item.value}{item.large && <span className="text-xs ml-0.5">đ</span>}</span>
+                                <span className="text-sm font-bold text-slate-500">{item.label}</span>
                             </div>
-                        </div>
-                        <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
-                            <UtensildIcon className="w-5 h-5 text-emerald-600" />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex">
-                    <div className="w-1.5 bg-red-500"></div>
-                    <div className="flex-1 p-4 flex items-center justify-between">
-                        <div>
-                            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                TỔNG BỮA BỎ ĂN
-                            </div>
-                            <div className="text-4xl font-bold text-red-500 mt-1">
-                                {formatNumber(kpi.totalSkipped)}
-                            </div>
-                        </div>
-                        <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                            <XIcon className="w-5 h-5 text-red-600" />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex">
-                    <div className="w-1.5 bg-blue-500"></div>
-                    <div className="flex-1 p-4 flex items-center justify-between">
-                        <div>
-                            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                TỔNG TIỀN ĂN
-                            </div>
-                            <div className="text-4xl font-bold text-blue-500 mt-1">
-                                {formatCurrency(kpi.totalCost)}
-                            </div>
-                        </div>
-                        <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <MoneyIcon className="w-5 h-5 text-blue-600" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Calendar */}
-            <div>
-                <div className="grid grid-cols-7 gap-2 mb-2">
-                    {weekdays.map((day) => (
-                        <div key={day} className="text-center font-semibold text-gray-700 py-2">
-                            {day}
                         </div>
                     ))}
                 </div>
 
-                <div className="grid grid-cols-7 gap-2">
-                    {calendarData.map((data, index) => (
-                        <DayCell
-                            key={`${selectedYear}-${selectedMonth}-${index}`}
-                            data={data}
-                            now={currentTime}
-                            onToggle={handleToggle}
-                        />
-                    ))}
+                {/* 3. Calendar Body */}
+                <div className={cn(
+                    "bg-white rounded-[40px] p-2 border border-slate-100 shadow-2xl shadow-slate-200/40 relative min-h-[400px]",
+                    isLoading ? "opacity-50" : ""
+                )}>
+                    {isLoading && (
+                        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/20 backdrop-blur-[2px] rounded-[40px]">
+                            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                        </div>
+                    )}
+                    <div className="grid grid-cols-7 gap-1 mb-2 px-4 pt-6 pb-4 border-b border-slate-50">
+                        {['THỨ 2', 'THỨ 3', 'THỨ 4', 'THỨ 5', 'THỨ 6', 'THỨ 7', 'CN'].map((day) => (
+                            <div key={day} className="text-center text-[11px] font-black text-slate-400 tracking-[0.2em]">
+                                {day}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-2 p-4">
+                        {calendarData.map((data, index) => (
+                            <DayCell
+                                key={`${selectedYear}-${selectedMonth}-${index}`}
+                                data={data}
+                                now={currentTime}
+                                onToggle={handleToggle}
+                            />
+                        ))}
+                    </div>
                 </div>
+
+
+                {/* Modal */}
+                <QuickRegisterModal
+                    isOpen={isPresetOpen}
+                    onClose={() => setIsPresetOpen(false)}
+                    year={selectedYear}
+                    month={selectedMonth}
+                />
             </div>
         </div>
     );

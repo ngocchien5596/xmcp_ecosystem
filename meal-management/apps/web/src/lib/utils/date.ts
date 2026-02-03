@@ -1,6 +1,18 @@
 import { format, parseISO, isToday, isBefore, isAfter, startOfDay, addDays } from 'date-fns';
 import { vi } from 'date-fns/locale';
 
+let serverOffset = 0; // in milliseconds
+
+export const setServerTimeOffset = (serverTimeStr: string) => {
+    const serverDate = new Date(serverTimeStr);
+    const clientDate = new Date();
+    serverOffset = serverDate.getTime() - clientDate.getTime();
+};
+
+export const getServerDate = () => {
+    return new Date(Date.now() + serverOffset);
+};
+
 export const formatDate = (date: Date | string, formatStr: string = 'dd/MM/yyyy') => {
     const d = typeof date === 'string' ? parseISO(date) : date;
     return format(d, formatStr, { locale: vi });
@@ -17,7 +29,7 @@ export const formatDateTime = (date: Date | string) => {
 };
 
 export const isDateAvailable = (date: Date, cutoffHour: number = 16): boolean => {
-    const now = new Date();
+    const now = getServerDate();
     const today = startOfDay(now);
     const checkDate = startOfDay(date);
 

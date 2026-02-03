@@ -1,13 +1,18 @@
-import { apiClient } from '@/lib/api';
-import type { CheckInRequest, CheckInResponse, CheckInRecord } from './types';
+import { api } from '@/lib/api';
+
+export interface CheckinLog {
+    id: string;
+    mealEventId: string;
+    employeeId?: string;
+    guestId?: string;
+    checkinTime: string;
+    method: 'QR_SCAN' | 'MANUAL' | 'SELF_SCAN';
+}
 
 export const checkinApi = {
-    checkin: (data: CheckInRequest) =>
-        apiClient.post<CheckInResponse>('/checkin', data),
+    manualCheckin: (data: { mealEventId: string; employeeCode: string; secretCode: string }) =>
+        api.post<{ success: boolean; data: CheckinLog }>('/checkin/manual', data),
 
-    getRecords: (date: string) =>
-        apiClient.get<CheckInRecord[]>(`/checkin/records?date=${date}`),
-
-    getTodayStats: () =>
-        apiClient.get<{ lunch: number; dinner: number }>('/checkin/today-stats'),
+    scanEmployee: (data: { mealEventId: string; employeeId: string }) =>
+        api.post<{ success: boolean; data: CheckinLog }>('/checkin/scan-employee', data),
 };

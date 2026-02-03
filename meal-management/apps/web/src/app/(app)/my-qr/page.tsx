@@ -1,6 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useAuthStore } from '@/features/auth/store';
+import { authApi } from '@/features/auth/api';
+import QRCode from 'qrcode';
+import toast from 'react-hot-toast';
 
 // --- Inline SVGs ---
 
@@ -35,12 +39,102 @@ const SaveIcon = () => (
     </svg>
 );
 
-// Mock QR Image
-const qrImgUrl = "https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=480190";
-
 // --- Component ---
 
 export default function MyQrContent() {
+    const { user, checkAuth } = useAuthStore();
+    const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
+    const [secretCode, setSecretCode] = useState<string>('');
+    const [showSecret, setShowSecret] = useState(false);
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+
+    // Initialize secret code from user
+    useEffect(() => {
+        if (user?.secretCode) {
+            setSecretCode(user.secretCode);
+        }
+    }, [user]);
+
+    const [qrTimestamp, setQrTimestamp] = useState<number>(Date.now());
+
+    // Generate QR whenever user or timestamp changes
+    useEffect(() => {
+        const generateQR = async () => {
+            if (!user?.employeeCode) return;
+            setIsGenerating(true);
+            try {
+                // QR content: JSON string with basic info + timestamp to make it dynamic
+                const qrData = JSON.stringify({
+                    id: user.id,
+                    code: user.employeeCode,
+                    name: user.fullName,
+                    type: 'EMPLOYEE',
+                    ts: qrTimestamp
+                });
+
+                const url = await QRCode.toDataURL(qrData, {
+                    width: 300,
+                    margin: 2,
+                    color: {
+                        dark: '#000000',
+                        light: '#ffffff'
+                    }
+                });
+                setQrCodeUrl(url);
+            } catch (err) {
+                console.error('QR Generation failed', err);
+                toast.error('Không thể tạo mã QR');
+            } finally {
+                setIsGenerating(false);
+            }
+        };
+
+        generateQR();
+    }, [user, qrTimestamp]);
+
+    const handleDownload = () => {
+        if (!qrCodeUrl) {
+            toast.error('Chưa có mã QR để tải');
+            return;
+        }
+
+        try {
+            const link = document.createElement('a');
+            link.href = qrCodeUrl;
+            link.download = `QR-${user?.employeeCode || 'code'}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            toast.success('Tải mã QR thành công!');
+        } catch (error) {
+            toast.error('Lỗi khi tải mã QR');
+        }
+    };
+
+    const handleRegenerate = () => {
+        // Just update timestamp to change QR image
+        setQrTimestamp(Date.now());
+        toast.success('Đã làm mới mã QR');
+    };
+
+    const handleSaveManual = async () => {
+        if (!secretCode) return;
+        setIsSaving(true);
+        try {
+            await authApi.updateSecretCode(secretCode);
+            toast.success('Đã lưu mã bí mật!');
+            await checkAuth();
+        } catch (error) {
+            console.error(error);
+            toast.error('Lỗi khi lưu mã');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    if (!user) return <div className="p-8 text-center text-gray-500">Đang tải thông tin...</div>;
+
     return (
         <div className="w-full min-h-screen bg-[#f8fafc] flex justify-center py-10 px-4">
 
@@ -54,19 +148,31 @@ export default function MyQrContent() {
                     {/* Frame */}
                     <div className="w-[240px] h-[240px] bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-center shadow-inner relative">
 
-                        {/* Paper Mock */}
+                        {/* Paper Mock or Canvas */}
                         <div className="w-[200px] h-[200px] bg-white shadow-md rounded-sm flex items-center justify-center p-2">
-                            <img src={qrImgUrl} alt="QR Code" className="w-[180px] h-[180px] object-contain" />
+                            {qrCodeUrl ? (
+                                <img src={qrCodeUrl} alt="QR Code" className="w-[180px] h-[180px] object-contain" />
+                            ) : (
+                                <div className="text-xs text-gray-400">Đang tạo mã...</div>
+                            )}
                         </div>
 
                     </div>
 
                     {/* Right-side mini buttons */}
                     <div className="absolute top-0 -right-14 flex flex-col gap-3">
-                        <button className="w-9 h-9 bg-white border border-gray-200 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition-all">
+                        <button
+                            onClick={handleDownload}
+                            className="w-9 h-9 bg-white border border-gray-200 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition-all"
+                            title="Tải mã QR"
+                        >
                             <DownloadIcon />
                         </button>
-                        <button className="w-9 h-9 bg-white border border-gray-200 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition-all">
+                        <button
+                            onClick={handleRegenerate}
+                            className="w-9 h-9 bg-white border border-gray-200 rounded-md flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 shadow-sm transition-all"
+                            title="Làm mới & Lưu ngay"
+                        >
                             <RefreshIcon />
                         </button>
                     </div>
@@ -78,26 +184,30 @@ export default function MyQrContent() {
                     {/* Employee ID */}
                     <div className="text-center">
                         <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">MÃ NHÂN VIÊN</p>
-                        <p className="text-2xl font-bold text-gray-900">480190</p>
+                        <p className="text-2xl font-bold text-gray-900">{user.employeeCode || '---'}</p>
                     </div>
 
                     {/* Name */}
                     <div className="text-center">
                         <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-1">HỌ VÀ TÊN</p>
-                        <p className="text-xl font-bold text-gray-800">Bùi Ngọc Chiến</p>
+                        <p className="text-xl font-bold text-gray-800">{user.fullName || '---'}</p>
                     </div>
 
-                    {/* Secret Code */}
+                    {/* Secret Code (Editable) */}
                     <div className="text-center w-full">
                         <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest mb-2">MÃ BÍ MẬT</p>
-
-                        <div className="flex items-center justify-between w-[200px] h-10 mx-auto bg-gray-50 border border-gray-200 rounded-lg px-4">
-                            <div className="flex gap-1">
-                                {[...Array(6)].map((_, i) => (
-                                    <div key={i} className="w-1.5 h-1.5 bg-gray-800 rounded-full"></div>
-                                ))}
-                            </div>
-                            <button className="text-gray-400 hover:text-gray-600 transition-colors">
+                        <div className="flex items-center justify-between w-[240px] h-10 mx-auto bg-gray-50 border border-gray-200 rounded-lg px-2 shadow-sm focus-within:ring-2 focus-within:ring-blue-100 focus-within:border-blue-400 transition-all">
+                            <input
+                                type={showSecret ? "text" : "password"}
+                                value={secretCode}
+                                onChange={(e) => setSecretCode(e.target.value)}
+                                className="bg-transparent border-none outline-none w-full text-sm font-bold text-gray-800 tracking-widest px-2"
+                                placeholder="Nhập mã bí mật..."
+                            />
+                            <button
+                                onClick={() => setShowSecret(!showSecret)}
+                                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                            >
                                 <EyeIcon />
                             </button>
                         </div>
@@ -105,14 +215,24 @@ export default function MyQrContent() {
 
                 </div>
 
-                {/* Bottom Button */}
-                <div className="mt-4">
-                    <button className="flex items-center gap-2 px-6 py-2.5 bg-white border border-[#1e73d8] rounded-lg text-[#1e73d8] font-bold text-sm hover:bg-blue-50 transition-colors shadow-sm">
+                {/* Bottom Button: Save Manual Secret Code */}
+                <div className="mt-8 mb-4">
+                    <button
+                        onClick={handleSaveManual}
+                        disabled={isSaving || !secretCode}
+                        className="flex items-center gap-2 px-6 py-2.5 bg-white border border-[#1e73d8] rounded-lg text-[#1e73d8] font-bold text-sm hover:bg-blue-50 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
                         <SaveIcon />
-                        Lưu mã
+                        {isSaving ? 'Đang lưu...' : 'Lưu mã bí mật'}
                     </button>
                 </div>
 
+            </div>
+
+            <div className="fixed bottom-4 flex flex-col items-center gap-2">
+                <div className="text-xs text-gray-400">
+                    Mã QR này được dùng để điểm danh nhận suất ăn
+                </div>
             </div>
         </div>
     );

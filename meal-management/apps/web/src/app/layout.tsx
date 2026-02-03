@@ -10,6 +10,10 @@ export const metadata: Metadata = {
     description: 'Hệ thống Quản lý Suất Ăn cho doanh nghiệp',
 };
 
+import { Toaster } from 'react-hot-toast';
+
+// ... existing imports
+
 export default function RootLayout({
     children,
 }: {
@@ -18,7 +22,10 @@ export default function RootLayout({
     return (
         <html lang="vi" suppressHydrationWarning>
             <body className={inter.className}>
-                <Providers>{children}</Providers>
+                <Providers>
+                    {children}
+                    <Toaster position="top-right" />
+                </Providers>
             </body>
         </html>
     );

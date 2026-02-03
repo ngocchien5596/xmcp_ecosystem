@@ -1,181 +1,294 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import {
+    Calendar as CalendarIcon,
+    Search as SearchIcon,
+    Filter as FilterIcon,
+    Download as DownloadIcon,
+    FileText,
+    TrendingUp,
+    DollarSign,
+    Utensils,
+    Ban,
+    ChevronDown,
+    Loader2
+} from 'lucide-react';
+import { cn } from '@/lib/utils/cn';
+import { useReportSummary } from '@/features/reports/hooks';
+import { startOfMonth, endOfMonth, format } from 'date-fns';
 
-// --- Inline Icons ---
+const formatCurrency = (amount: number) => new Intl.NumberFormat('vi-VN').format(amount);
 
-const CalendarIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500">
-        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-        <line x1="16" y1="2" x2="16" y2="6" />
-        <line x1="8" y1="2" x2="8" y2="6" />
-        <line x1="3" y1="10" x2="21" y2="10" />
-    </svg>
-);
+// --- Components ---
 
-const SearchIcon = () => (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-    </svg>
-);
+const StatCard = ({
+    label,
+    value,
+    subValue,
+    icon: Icon,
+    color
+}: {
+    label: string,
+    value: string | number,
+    subValue?: string,
+    icon: any,
+    color: 'blue' | 'emerald' | 'rose' | 'orange'
+}) => {
+    const colorStyles = {
+        blue: "bg-blue-50 text-blue-600",
+        emerald: "bg-emerald-50 text-emerald-600",
+        rose: "bg-rose-50 text-rose-600",
+        orange: "bg-orange-50 text-orange-600",
+    };
 
-const FilterIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-700">
-        <line x1="4" y1="21" x2="4" y2="14" />
-        <line x1="4" y1="10" x2="4" y2="3" />
-        <line x1="12" y1="21" x2="12" y2="12" />
-        <line x1="12" y1="8" x2="12" y2="3" />
-        <line x1="20" y1="21" x2="20" y2="16" />
-        <line x1="20" y1="12" x2="20" y2="3" />
-        <line x1="1" y1="14" x2="7" y2="14" />
-        <line x1="9" y1="8" x2="15" y2="8" />
-        <line x1="17" y1="16" x2="23" y2="16" />
-    </svg>
-);
-
-const DownloadIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-);
-
-// --- Mock Data ---
-
-const MOCK_REPORTS = [
-    { id: 1, empCode: '480190', name: 'Bùi Ngọc Chiến', department: 'P.CNTT', meals: 21, skipped: 2, total: '575,000' },
-    { id: 2, empCode: '214512', name: 'Trần Hải Sơn', department: 'P.CNTT', meals: 22, skipped: 0, total: '550,000' },
-];
-
-const totalMeals = "1,500";
-const totalAmount = "37,500,000";
-
-// --- Component ---
-
-export default function ReportContent() {
     return (
-        <div className="w-full min-h-screen bg-[#f8fafc] pt-[20px] px-[28px] space-y-6">
-
-            {/* Top Filter Bar */}
-            <div className="flex justify-center">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 px-4 py-2 flex items-center gap-4">
-                    <div className="flex items-center gap-2">
-                        <label className="text-[13px] text-gray-500 font-medium">Từ ngày</label>
-                        <div className="relative">
-                            <input
-                                type="text"
-                                value="01/01/2026"
-                                readOnly
-                                className="w-[140px] h-[34px] pl-3 pr-9 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-blue-500 text-center"
-                            />
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                                <CalendarIcon />
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <label className="text-[13px] text-gray-500 font-medium">Đến ngày</label>
-                        <div className="relative">
-                            <input
-                                type="text"
-                                value="30/01/2026"
-                                readOnly
-                                className="w-[140px] h-[34px] pl-3 pr-9 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:border-blue-500 text-center"
-                            />
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                                <CalendarIcon />
-                            </div>
-                        </div>
-                    </div>
-                    <button className="h-[34px] px-4 bg-[#1e73d8] hover:bg-blue-700 text-white text-[13px] font-bold rounded-lg transition-colors shadow-sm">
-                        Tạo báo cáo
-                    </button>
+        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+            <div className={cn(
+                "w-12 h-12 rounded-xl flex items-center justify-center shrink-0",
+                colorStyles[color]
+            )}>
+                <Icon className="w-6 h-6" />
+            </div>
+            <div>
+                <p className="text-sm font-bold text-slate-500">{label}</p>
+                <div className="flex items-baseline gap-2">
+                    <h3 className={cn(
+                        "text-2xl font-black tracking-tight",
+                        color === 'rose' ? "text-rose-600" :
+                            color === 'emerald' ? "text-emerald-600" :
+                                color === 'orange' ? "text-orange-600" : "text-slate-900"
+                    )}>
+                        {value}
+                    </h3>
+                    {subValue && <span className="text-xs font-medium text-slate-400">{subValue}</span>}
                 </div>
             </div>
+        </div>
+    );
+};
 
-            {/* KPI Cards */}
-            <div className="flex justify-center gap-6">
-                {/* Total Meals Card */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 w-[240px] h-[90px] relative overflow-hidden flex flex-col justify-center items-center">
-                    <div className="absolute left-0 top-3 bottom-3 w-1.5 bg-[#10b981] rounded-r-lg"></div>
-                    <span className="text-[12px] font-bold text-gray-500 uppercase tracking-wide mb-1">TỔNG SUẤT</span>
-                    <span className="text-[28px] font-bold text-gray-900">{totalMeals}</span>
-                </div>
+export default function ReportPage() {
+    const today = new Date();
+    const [dateRange, setDateRange] = useState({
+        start: format(startOfMonth(today), 'yyyy-MM-dd'),
+        end: format(endOfMonth(today), 'yyyy-MM-dd')
+    });
+    const [searchTerm, setSearchTerm] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
 
-                {/* Total Amount Card */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 w-[240px] h-[90px] relative overflow-hidden flex flex-col justify-center items-center">
-                    <div className="absolute left-0 top-3 bottom-3 w-1.5 bg-[#1e73d8] rounded-r-lg"></div>
-                    <span className="text-[12px] font-bold text-gray-500 uppercase tracking-wide mb-1">TỔNG TIỀN</span>
-                    <span className="text-[28px] font-bold text-gray-900">{totalAmount}</span>
-                </div>
-            </div>
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(searchTerm), 500);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
 
-            {/* Main Content Card */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 min-h-[500px] flex flex-col">
+    const { data, isLoading } = useReportSummary(dateRange.start, dateRange.end, debouncedSearch);
 
-                {/* Search & Export Row */}
-                <div className="flex justify-between items-center mb-6">
-                    <div className="flex items-center gap-3">
-                        {/* Search Input */}
-                        <div className="relative w-[360px]">
-                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <SearchIcon />
-                            </div>
+    const summary = data?.summary || { totalMeals: 0, totalSkipped: 0, totalCost: 0, avgPerDay: 0 };
+    const items = data?.details || [];
+
+    // Client-side pagination
+    const [page, setPage] = useState(1);
+    const pageSize = 10;
+    const totalPages = Math.ceil(items.length / pageSize);
+    const paginatedItems = items.slice((page - 1) * pageSize, page * pageSize);
+
+    // Reset pagination when filter changes
+    useEffect(() => {
+        setPage(1);
+    }, [dateRange, debouncedSearch]);
+
+    return (
+        <div className="w-full min-h-screen bg-[#f8fafc] px-4 pb-12 animate-in fade-in duration-500">
+            <div className="max-w-[1280px] mx-auto pt-6">
+
+                {/* 1. Header & Actions */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+                    <div className="flex items-center gap-4 w-full md:w-auto">
+                        <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-xl shadow-indigo-200">
+                            <FileText className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-black text-slate-900 leading-none">Báo cáo tổng hợp</h1>
+                            <p className="text-sm text-slate-500 mt-1.5 font-medium">Thống kê suất ăn và chi phí nhân viên</p>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 w-full md:w-auto bg-white p-1.5 rounded-2xl border border-slate-100 shadow-sm">
+                        <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-100">
+                            <CalendarIcon className="w-4 h-4 text-slate-400" />
                             <input
-                                type="text"
-                                placeholder="Tìm kiếm theo tên hoặc mã nhân viên..."
-                                className="block w-full h-[36px] pl-10 pr-3 border border-gray-200 rounded-lg bg-white text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-blue-500 transition-colors"
+                                type="date"
+                                value={dateRange.start}
+                                onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
+                                className="bg-transparent text-sm font-bold text-slate-700 focus:outline-none w-[110px]"
+                            />
+                            <span className="text-slate-400">-</span>
+                            <input
+                                type="date"
+                                value={dateRange.end}
+                                onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
+                                className="bg-transparent text-sm font-bold text-slate-700 focus:outline-none w-[110px]"
                             />
                         </div>
 
-                        {/* Filter Button */}
-                        <button className="flex items-center gap-2 h-[36px] px-4 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
-                            <FilterIcon />
-                            Chọn filter
+                        <div className="w-px h-6 bg-slate-100 mx-1" />
+
+                        <button className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-emerald-200 active:scale-95">
+                            <DownloadIcon className="w-4 h-4" />
+                            Xuất Excel
                         </button>
                     </div>
-
-                    {/* Export Button */}
-                    <button className="flex items-center gap-2 h-[36px] px-4 bg-[#1e73d8] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-colors shadow-sm">
-                        <DownloadIcon />
-                        Xuất excel
-                    </button>
                 </div>
 
-                {/* Report Table */}
-                <div className="border border-gray-200 rounded-lg overflow-hidden flex-1 flex flex-col">
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[900px]">
+                {/* 2. KPI Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <StatCard
+                        label="Tổng suất ăn"
+                        value={isLoading ? '...' : summary.totalMeals}
+                        icon={Utensils}
+                        color="blue"
+                    />
+                    <StatCard
+                        label="Bữa bỏ lỡ"
+                        value={isLoading ? '...' : summary.totalSkipped}
+                        subValue={summary.totalSkipped > 0 ? 'Cần chú ý' : 'Tốt'}
+                        icon={Ban}
+                        color="rose"
+                    />
+                    <StatCard
+                        label="Trung bình/Ngày"
+                        value={isLoading ? '...' : summary.avgPerDay}
+                        icon={TrendingUp}
+                        color="orange"
+                    />
+                    <StatCard
+                        label="Tổng chi phí"
+                        value={isLoading ? '...' : formatCurrency(summary.totalCost)}
+                        subValue="VNĐ"
+                        icon={DollarSign}
+                        color="emerald"
+                    />
+                </div>
+
+                {/* 3. Main Report Table */}
+                <div className="bg-white rounded-[24px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden flex flex-col min-h-[600px]">
+
+                    {/* Toolbar */}
+                    <div className="p-5 border-b border-slate-50 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div className="relative w-full sm:w-[320px]">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <SearchIcon className="w-4 h-4 text-slate-400" />
+                            </div>
+                            <input
+                                type="text"
+                                placeholder="Tìm kiếm nhân viên..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="block w-full h-10 pl-10 pr-3 border border-slate-200 rounded-xl bg-slate-50/50 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                            />
+                        </div>
+
+                        <div className="flex items-center gap-3 w-full sm:w-auto">
+                            <button className="flex-1 sm:flex-none h-10 px-4 flex items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                                <FilterIcon className="w-4 h-4" />
+                                Bộ lọc
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Table */}
+                    <div className="flex-1 w-full overflow-x-auto relative">
+                        {isLoading && (
+                            <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
+                                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+                            </div>
+                        )}
+
+                        <table className="w-full min-w-[1000px]">
                             <thead>
-                                <tr className="bg-[#f9fafb] border-b border-gray-200">
-                                    <th className="py-3 px-4 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[15%]">MÃ NHÂN VIÊN</th>
-                                    <th className="py-3 px-4 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[25%]">HỌ TÊN</th>
-                                    <th className="py-3 px-4 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[20%]">PHÒNG BAN</th>
-                                    <th className="py-3 px-4 text-center text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[10%]">SỐ BỮA ĂN</th>
-                                    <th className="py-3 px-4 text-center text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[10%]">SỐ BỮA BỎ</th>
-                                    <th className="py-3 px-4 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[20%] pl-8">TỔNG TIỀN (VND)</th>
+                                <tr className="bg-slate-50/80 border-b border-slate-100">
+                                    <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Mã NV</th>
+                                    <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Họ và tên</th>
+                                    <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Phòng ban</th>
+                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider">Số bữa ăn</th>
+                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider">Bỏ ăn</th>
+                                    <th className="py-4 px-6 text-right text-[11px] font-black text-slate-400 uppercase tracking-wider">Tổng tiền</th>
+                                    <th className="py-4 px-6 w-[50px]"></th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                {MOCK_REPORTS.map((item) => (
-                                    <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                                        <td className="py-3.5 px-4 text-[13px] font-medium text-gray-900">{item.empCode}</td>
-                                        <td className="py-3.5 px-4 text-[13px] font-bold text-gray-900">{item.name}</td>
-                                        <td className="py-3.5 px-4 text-[13px] text-gray-600">{item.department}</td>
-                                        <td className="py-3.5 px-4 text-center text-[13px] font-medium text-gray-900">{item.meals}</td>
-                                        <td className={`py-3.5 px-4 text-center text-[13px] font-bold ${item.skipped > 0 ? 'text-red-500' : 'text-gray-900'}`}>{item.skipped}</td>
-                                        <td className="py-3.5 px-4 text-[13px] font-medium text-gray-900 pl-8">{item.total}</td>
+                            <tbody className="divide-y divide-slate-50">
+                                {paginatedItems.length === 0 && !isLoading ? (
+                                    <tr>
+                                        <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
+                                            Không có dữ liệu cho giai đoạn này
+                                        </td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    paginatedItems.map((item) => (
+                                        <tr key={item.id} className="group hover:bg-blue-50/50 transition-colors">
+                                            <td className="py-4 px-6 text-sm font-bold text-slate-500 font-mono">{item.empCode}</td>
+                                            <td className="py-4 px-6">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500">
+                                                        {item.name.split(' ').pop()?.substring(0, 1)}
+                                                    </div>
+                                                    <span className="text-sm font-bold text-slate-900">{item.name}</span>
+                                                </div>
+                                            </td>
+                                            <td className="py-4 px-6 text-sm font-medium text-slate-600">
+                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                                                    {item.department || 'N/A'}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 px-6 text-center">
+                                                <span className="text-sm font-bold text-slate-900">{item.meals}</span>
+                                            </td>
+                                            <td className="py-4 px-6 text-center">
+                                                {item.skipped > 0 ? (
+                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-100">
+                                                        {item.skipped}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-slate-300">-</span>
+                                                )}
+                                            </td>
+                                            <td className="py-4 px-6 text-right">
+                                                <span className="text-sm font-bold text-emerald-600">{formatCurrency(item.total)} ₫</span>
+                                            </td>
+                                            <td className="py-4 px-6 text-right">
+                                                <button className="opacity-0 group-hover:opacity-100 p-2 hover:bg-slate-100 rounded-lg transition-all text-slate-400 hover:text-blue-600">
+                                                    <FileText className="w-4 h-4" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                             </tbody>
                         </table>
                     </div>
-                    {/* Empty space filler */}
-                    <div className="flex-1 bg-white"></div>
-                </div>
 
+                    {/* Pagination */}
+                    <div className="p-4 border-t border-slate-50 flex items-center justify-between">
+                        <p className="text-xs font-medium text-slate-500">
+                            Hiển thị {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, items.length)} trong số {items.length} bản ghi
+                        </p>
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => setPage(p => Math.max(1, p - 1))}
+                                disabled={page === 1}
+                                className="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                Trước
+                            </button>
+                            <button
+                                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                                disabled={page === totalPages || totalPages === 0}
+                                className="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                                Sau
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );

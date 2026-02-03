@@ -1,206 +1,343 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { cn } from '@/lib/utils/cn';
+import { useMeals, useCreateMeal } from '@/features/meals/hooks';
+import { format } from 'date-fns';
+import { vi } from 'date-fns/locale';
+import { Modal, Input, Button, CreateButton } from '@/components/ui';
 
-// --- Inline Icons ---
-
-const CalendarIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-600">
-        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-        <line x1="16" y1="2" x2="16" y2="6" />
-        <line x1="8" y1="2" x2="8" y2="6" />
-        <line x1="3" y1="10" x2="21" y2="10" />
+// --- Premium Icons ---
+// ... (keep existing icons) 
+const CalendarIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+        <line x1="16" x2="16" y1="2" y2="6" />
+        <line x1="8" x2="8" y1="2" y2="6" />
+        <line x1="3" x2="21" y1="10" y2="10" />
     </svg>
 );
 
-const ChevronDownIcon = () => (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500">
-        <path d="M6 9l6 6 6-6" />
+const SearchIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
     </svg>
 );
 
-const PlusCircleIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <line x1="12" y1="8" x2="12" y2="16" />
-        <line x1="8" y1="12" x2="16" y2="12" />
+const PlusIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12h14" /><path d="M12 5v14" />
     </svg>
 );
 
-const EyeIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-700 hover:text-blue-600 transition-colors cursor-pointer">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+const ChevronDown = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m6 9 6 6 6-6" />
+    </svg>
+);
+
+const EyeIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
         <circle cx="12" cy="12" r="3" />
     </svg>
 );
 
-const PencilIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-700 hover:text-blue-600 transition-colors cursor-pointer">
-        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+const PencilIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+        <path d="m15 5 4 4" />
     </svg>
 );
 
-const MoreVerticalIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-gray-700 hover:text-blue-600 transition-colors cursor-pointer">
-        <circle cx="12" cy="12" r="1" />
-        <circle cx="12" cy="5" r="1" />
-        <circle cx="12" cy="19" r="1" />
+const FoodTrayIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 17h18" />
+        <path d="M5 17v2h14v-2" />
+        <path d="M12 5c-4.5 0-8 3-8 7h16c0-4-3.5-7-8-7z" />
+        <path d="M12 2v3" />
     </svg>
 );
 
-// --- Mock Data ---
+// --- Sub-components ---
 
-const MOCK_MEALS = [
-    {
-        id: 1,
-        date: '28/01/2026',
-        weekday: 'Thứ Ba',
-        meal: 'Bữa tối',
-        menu: 'Cơm trắng, Cá kho, Cải xoong luộc, Thịt rán, Nước luộc rau',
-        status: 'Nháp',
-        statusColor: 'text-orange-500',
-        statusDotColor: 'bg-orange-500',
-        count: '100/120',
-        actions: ['kebab', 'eye', 'pencil']
-    },
-    {
-        id: 2,
-        date: '28/01/2026',
-        weekday: 'Thứ Ba',
-        meal: 'Bữa trưa',
-        menu: 'Cơm trắng, Cá kho, Cải xoong luộc, Thịt rán, Nước luộc rau',
-        status: 'Đang diễn ra',
-        statusColor: 'text-green-600',
-        statusDotColor: 'bg-green-600',
-        count: '100/120',
-        actions: ['eye']
-    },
-    {
-        id: 3,
-        date: '27/01/2026',
-        weekday: 'Thứ Hai',
-        meal: 'Bữa tối',
-        menu: 'Cơm trắng, Cá kho, Cải xoong luộc, Thịt rán, Nước luộc rau',
-        status: 'Đã kết thúc',
-        statusColor: 'text-gray-500',
-        statusDotColor: 'bg-gray-500',
-        count: '118/120',
-        actions: []
-    },
-    {
-        id: 4,
-        date: '27/01/2026',
-        weekday: 'Thứ Hai',
-        meal: 'Bữa trưa',
-        menu: 'Cơm trắng, Cá kho, Cải xoong luộc, Thịt rán, Nước luộc rau',
-        status: 'Đã kết thúc',
-        statusColor: 'text-gray-500',
-        statusDotColor: 'bg-gray-500',
-        count: '120/120',
-        actions: []
-    }
-];
+const DateCard = ({ date }: { date: string }) => {
+    const d = new Date(date);
+    const day = format(d, 'dd');
+    const month = format(d, 'MM');
+    const weekday = format(d, 'EEEE', { locale: vi });
 
-// --- Component ---
-
-export default function MealManagementListContent() {
     return (
-        <div className="w-full min-h-screen bg-[#f8fafc] pt-[20px] px-[28px]">
+        <div className="flex items-center gap-4">
+            <div className="w-12 h-14 bg-white rounded-2xl border border-slate-100 flex flex-col items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+                <span className="text-[10px] font-black text-slate-300 leading-none uppercase">{month}</span>
+                <span className="text-xl font-black text-slate-900 leading-none mt-1">{day}</span>
+            </div>
+            <div className="flex flex-col">
+                <span className="text-sm font-bold text-slate-800 capitalize">{weekday}</span>
+                <span className="text-[11px] font-medium text-slate-400">{format(d, 'dd/MM/yyyy')}</span>
+            </div>
+        </div>
+    );
+};
 
-            {/* Top Controls Row */}
-            <div className="flex justify-between items-center mb-[18px]">
+const StatusBadge = ({ status }: { status: string }) => {
+    const configs: Record<string, { label: string; class: string }> = {
+        'DRAFT': { label: 'Nháp', class: 'bg-orange-50 text-orange-600 border-orange-100' },
+        'IN_PROGRESS': { label: 'Đang diễn ra', class: 'bg-emerald-50 text-emerald-600 border-emerald-100' },
+        'COMPLETED': { label: 'Đã kết thúc', class: 'bg-slate-50 text-slate-500 border-slate-100' },
+    };
 
-                {/* Date Picker Button */}
-                <button className="flex items-center gap-2 h-9 px-4 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors shadow-sm">
-                    <CalendarIcon />
-                    <span className="font-medium text-[13px]">Chọn ngày</span>
-                    <ChevronDownIcon />
-                </button>
+    const config = configs[status] || configs['DRAFT'];
 
-                {/* Add New Button */}
-                <button className="flex items-center gap-2 h-9 px-4 bg-[#1e73d8] hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors shadow-sm">
-                    <PlusCircleIcon />
-                    Thêm mới
-                </button>
+    return (
+        <span className={cn(
+            "px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border",
+            config.class
+        )}>
+            {config.label}
+        </span>
+    );
+};
 
+function CreateMealForm({ onSuccess }: { onSuccess: () => void }) {
+    const createMutation = useCreateMeal();
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        const dateStr = formData.get('mealDate') as string;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        // Set to Noon to avoid day boundary issues (Noon Strategy)
+        const date = new Date(y, m - 1, d, 12, 0, 0);
+
+        const data = {
+            mealDate: date.toISOString(),
+            mealType: formData.get('mealType') as 'LUNCH' | 'DINNER',
+        };
+        await createMutation.mutateAsync(data);
+        onSuccess();
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+                <label className="text-sm font-black text-slate-700 ml-1">Ngày diễn ra</label>
+                <Input
+                    name="mealDate"
+                    type="date"
+                    required
+                    defaultValue={new Date().toISOString().split('T')[0]}
+                />
+            </div>
+            <div className="space-y-2">
+                <label className="text-sm font-black text-slate-700 ml-1">Loại bữa ăn</label>
+                <div className="relative">
+                    <select
+                        name="mealType"
+                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-blue-50 shadow-sm appearance-none"
+                    >
+                        <option value="LUNCH">Bữa trưa</option>
+                        <option value="DINNER">Bữa tối</option>
+                    </select>
+                    <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
+                        <ChevronDown className="text-slate-400" />
+                    </div>
+                </div>
+            </div>
+            <Button
+                type="submit"
+                size="lg"
+                className="w-full shadow-xl shadow-blue-200"
+                disabled={createMutation.isPending}
+            >
+                {createMutation.isPending ? 'ĐANG TẠO...' : 'TẠO BỮA ĂN MỚI'}
+            </Button>
+        </form>
+    );
+}
+
+// --- Use standard icons or import if available. Using inline for now to ensure consistency ---
+// ... Icons can remain but styling will change ...
+
+export default function MealManagementPage() {
+    const [dateFilter, setDateFilter] = useState<string>('');
+
+    // Construct local range for filter
+    const range = React.useMemo(() => {
+        if (!dateFilter) return { start: undefined, end: undefined };
+        const [y, m, d] = dateFilter.split('-').map(Number);
+        const start = new Date(y, m - 1, d); // Local Midnight
+        const end = new Date(y, m - 1, d, 23, 59, 59, 999); // Local End of Day
+        return { start: start.toISOString(), end: end.toISOString() };
+    }, [dateFilter]);
+
+    const { data: meals = [], isLoading } = useMeals(range.start, range.end);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const dateInputRef = React.useRef<HTMLInputElement>(null);
+
+    return (
+        <div className="w-full min-h-screen bg-[#f8fafc] px-7 py-6 animate-in fade-in duration-500">
+
+            {/* 1. Header (Standardized) */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Quản lý bữa ăn</h1>
+                    <p className="text-[15px] text-gray-500">Danh sách các bữa ăn và thực đơn của xưởng</p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    {/* Date Picker Button */}
+                    <div className="relative">
+                        <input
+                            type="date"
+                            ref={dateInputRef}
+                            value={dateFilter}
+                            onChange={(e) => setDateFilter(e.target.value)}
+                            className="absolute opacity-0 w-1 h-1 -z-10 bottom-0 left-0"
+                            tabIndex={-1}
+                        />
+                        <button
+                            onClick={() => dateInputRef.current?.showPicker()}
+                            className="h-10 px-4 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition-all shadow-sm"
+                        >
+                            <CalendarIcon className="w-4 h-4 text-gray-500" />
+                            {dateFilter ? format(new Date(dateFilter), 'dd/MM/yyyy') : 'Chọn ngày'}
+                            <ChevronDown className="w-3 h-3 text-gray-400" />
+                        </button>
+                    </div>
+
+                    {dateFilter && (
+                        <button
+                            onClick={() => setDateFilter('')}
+                            className="h-10 px-3 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg text-xs font-medium"
+                        >
+                            Xóa lọc
+                        </button>
+                    )}
+
+                    <CreateButton onClick={() => setIsCreateModalOpen(true)}>
+                        Thêm mới
+                    </CreateButton>
+                </div>
             </div>
 
-            {/* Table Container */}
-            <div className="bg-white border border-gray-200 rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden min-h-[600px] flex flex-col">
-                <div className="w-full overflow-x-auto">
-                    <table className="w-full min-w-[1000px]">
+            {/* 2. Main Content Card */}
+            <div className="bg-white rounded-xl border border-[#eef2f7] shadow-sm flex flex-col">
+
+                {/* Toolbar / Search */}
+                <div className="p-4 border-b border-gray-100 flex flex-col md:flex-row gap-4 items-center justify-between bg-white rounded-t-xl">
+                    <div className="relative flex-1 max-w-md">
+                        <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                            <SearchIcon className="w-4 h-4 text-gray-400" />
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Tìm kiếm..."
+                            className="w-full h-10 pl-10 pr-4 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        />
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                        <div className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 hidden sm:block">
+                            Tổng số: <span className="text-blue-600 font-bold">{meals.length}</span> bữa ăn
+                        </div>
+                        <div className="relative">
+                            <select className="h-10 pl-3 pr-8 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none min-w-[150px]">
+                                <option>Tất cả trạng thái</option>
+                                <option>Đang diễn ra</option>
+                                <option>Nháp</option>
+                                <option>Đã kết thúc</option>
+                            </select>
+                            <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
+                                <ChevronDown className="w-3 h-3 text-gray-400" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Table */}
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left">
                         <thead>
-                            <tr className="bg-[#f9fafb] border-b border-gray-200">
-                                <th className="py-3 px-4 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[120px]">
-                                    NGÀY
-                                </th>
-                                <th className="py-3 px-4 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[100px]">
-                                    BỮA
-                                </th>
-                                <th className="py-3 px-4 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                                    THỰC ĐƠN
-                                </th>
-                                <th className="py-3 px-4 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[140px]">
-                                    TRẠNG THÁI
-                                </th>
-                                <th className="py-3 px-4 text-center text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[140px]">
-                                    ĐÃ ĂN/ĐĂNG KÝ
-                                </th>
-                                <th className="py-3 px-4 text-right text-[11px] font-bold text-gray-500 uppercase tracking-wider w-[120px]">
-                                    HÀNH ĐỘNG
-                                </th>
+                            <tr className="bg-[#f9fafb] border-b border-gray-100">
+                                <th className="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider w-[20%]">Ngày</th>
+                                <th className="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider w-[15%]">Bữa</th>
+                                <th className="py-3 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider w-[20%]">Trạng thái</th>
+                                <th className="py-3 px-6 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider w-[20%]">Nhân viên / Khách</th>
+                                <th className="py-3 px-6 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider w-[15%]">Hành động</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            {MOCK_MEALS.map((meal) => (
-                                <tr key={meal.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                                    {/* Date */}
-                                    <td className="py-3.5 px-4">
-                                        <div className="flex flex-col">
-                                            <span className="text-[13px] font-bold text-gray-900 leading-tight">{meal.date}</span>
-                                            <span className="text-[12px] text-gray-500 mt-0.5">{meal.weekday}</span>
-                                        </div>
-                                    </td>
-
-                                    {/* Meal Type */}
-                                    <td className="py-3.5 px-4">
-                                        <span className="text-[13px] font-semibold text-gray-900">{meal.meal}</span>
-                                    </td>
-
-                                    {/* Menu */}
-                                    <td className="py-3.5 px-4">
-                                        <span className="text-[13px] font-medium text-gray-900 line-clamp-2">{meal.menu}</span>
-                                    </td>
-
-                                    {/* Status */}
-                                    <td className="py-3.5 px-4">
-                                        <div className="flex items-center gap-1.5">
-                                            <div className={`w-1.5 h-1.5 rounded-full ${meal.statusDotColor}`}></div>
-                                            <span className={`text-[12px] font-bold ${meal.statusColor}`}>{meal.status}</span>
-                                        </div>
-                                    </td>
-
-                                    {/* Count */}
-                                    <td className="py-3.5 px-4 text-center">
-                                        <span className="text-[13px] font-bold text-gray-900">{meal.count}</span>
-                                    </td>
-
-                                    {/* Actions */}
-                                    <td className="py-3.5 px-4">
-                                        <div className="flex justify-end items-center gap-2">
-
-                                            {meal.actions.includes('eye') && <EyeIcon />}
-                                            {meal.actions.includes('pencil') && <PencilIcon />}
-                                        </div>
+                        <tbody className="divide-y divide-gray-100">
+                            {isLoading ? (
+                                <tr>
+                                    <td colSpan={5} className="py-12 text-center text-gray-500">
+                                        <div className="inline-block w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mb-2"></div>
+                                        <p className="text-sm">Đang tải dữ liệu...</p>
                                     </td>
                                 </tr>
-                            ))}
+                            ) : meals.length === 0 ? (
+                                <tr>
+                                    <td colSpan={5} className="py-12 text-center text-gray-500 italic text-sm">
+                                        Chưa có bữa ăn nào trong khoảng thời gian này.
+                                    </td>
+                                </tr>
+                            ) : (
+                                meals.map((meal) => (
+                                    <tr key={meal.id} className="hover:bg-gray-50/50 transition-colors group">
+                                        <td className="py-4 px-6">
+                                            <div className="flex flex-col">
+                                                <span className="text-[15px] font-medium text-gray-900">
+                                                    {format(new Date(meal.mealDate), 'dd/MM/yyyy')}
+                                                </span>
+                                                <span className="text-xs text-gray-500 capitalize">
+                                                    {format(new Date(meal.mealDate), 'EEEE', { locale: vi })}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td className="py-4 px-6">
+                                            <span className={cn(
+                                                "text-sm font-medium",
+                                                meal.mealType === 'LUNCH' ? "text-blue-600" : "text-amber-600"
+                                            )}>
+                                                {meal.mealType === 'LUNCH' ? 'Bữa trưa' : 'Bữa tối'}
+                                            </span>
+                                        </td>
+                                        <td className="py-4 px-6">
+                                            <StatusBadge status={meal.status} />
+                                        </td>
+                                        <td className="py-4 px-6 text-center">
+                                            <span className="text-sm font-medium text-gray-700">
+                                                {meal._count?.registrations || 0} <span className="text-gray-400">/</span> {meal._count?.guests || 0}
+                                            </span>
+                                        </td>
+                                        <td className="py-4 px-6 text-right">
+                                            <div className="flex items-center justify-end gap-2">
+                                                <Link
+                                                    href={`/meals/${meal.id}`}
+                                                    className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100"
+                                                    title="Xem chi tiết"
+                                                >
+                                                    <EyeIcon className="w-5 h-5" />
+                                                </Link>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                         </tbody>
                     </table>
                 </div>
             </div>
 
+            <Modal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                title="Tạo bữa ăn mới"
+            >
+                <CreateMealForm onSuccess={() => setIsCreateModalOpen(false)} />
+            </Modal>
         </div>
     );
 }
