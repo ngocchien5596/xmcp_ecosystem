@@ -73,7 +73,7 @@ export default function CheckinsPage({ params }: { params: { id: string } }) {
                                             </span>
                                         </td>
                                         <td className="py-4 px-6 text-[15px] text-gray-600 font-mono">
-                                            {format(new Date(log.checkinTime), 'HH:mm:ss')}
+                                            {format(new Date(log.checkinTime), 'HH:mm dd/MM/yyyy')}
                                         </td>
                                         <td className="py-4 px-6 text-right">
                                             <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 px-2 py-1 rounded border border-slate-100">

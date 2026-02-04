@@ -30,7 +30,7 @@ describe('calculateReportStats', () => {
         expect(result.meals).toBe(1);
         expect(result.eaten).toBe(0);
         expect(result.skipped).toBe(0);
-        expect(result.total).toBe(25000);
+        expect(result.total).toBe(0); // 0 eaten + 0 skipped (future)
     });
 
     it('Scenario 2: Past Missed (Active/No Checkin)', () => {
@@ -87,6 +87,6 @@ describe('calculateReportStats', () => {
         expect(result.meals).toBe(3);
         expect(result.eaten).toBe(1);
         expect(result.skipped).toBe(1); // Only #2 is skipped
-        expect(result.total).toBe(75000);
+        expect(result.total).toBe(50000); // (1 eaten + 1 skipped) * 25000
     });
 });

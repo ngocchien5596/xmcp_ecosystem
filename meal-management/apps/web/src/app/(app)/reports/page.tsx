@@ -12,11 +12,15 @@ import {
     Utensils,
     Ban,
     ChevronDown,
-    Loader2
+    Loader2,
+    Building2
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { useReportSummary } from '@/features/reports/hooks';
+import { useDepartments } from '@/features/system/hooks';
+import { reportsApi } from '@/features/reports/api';
 import { startOfMonth, endOfMonth, format } from 'date-fns';
+import toast from 'react-hot-toast';
 
 const formatCurrency = (amount: number) => new Intl.NumberFormat('vi-VN').format(amount);
 
@@ -76,13 +80,30 @@ export default function ReportPage() {
     });
     const [searchTerm, setSearchTerm] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [selectedDept, setSelectedDept] = useState('');
+    const [isExporting, setIsExporting] = useState(false);
+
+    const { data: departments } = useDepartments();
 
     useEffect(() => {
         const timer = setTimeout(() => setDebouncedSearch(searchTerm), 500);
         return () => clearTimeout(timer);
     }, [searchTerm]);
 
-    const { data, isLoading } = useReportSummary(dateRange.start, dateRange.end, debouncedSearch);
+    const { data, isLoading } = useReportSummary(dateRange.start, dateRange.end, debouncedSearch, selectedDept);
+
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            await reportsApi.exportExcel(dateRange.start, dateRange.end, debouncedSearch, selectedDept);
+            toast.success('Xuất báo cáo Excel thành công! ✨');
+        } catch (error) {
+            console.error('Export error:', error);
+            toast.error('Không thể xuất báo cáo Excel');
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     const summary = data?.summary || { totalMeals: 0, totalSkipped: 0, totalCost: 0, avgPerDay: 0 };
     const items = data?.details || [];
@@ -98,6 +119,9 @@ export default function ReportPage() {
         setPage(1);
     }, [dateRange, debouncedSearch]);
 
+    const startInputRef = React.useRef<HTMLInputElement>(null);
+    const endInputRef = React.useRef<HTMLInputElement>(null);
+
     return (
         <div className="w-full min-h-screen bg-[#f8fafc] px-4 pb-12 animate-in fade-in duration-500">
             <div className="max-w-[1280px] mx-auto pt-6">
@@ -110,32 +134,58 @@ export default function ReportPage() {
                         </div>
                         <div>
                             <h1 className="text-2xl font-black text-slate-900 leading-none">Báo cáo tổng hợp</h1>
-                            <p className="text-sm text-slate-500 mt-1.5 font-medium">Thống kê suất ăn và chi phí nhân viên</p>
+                            <p className="text-sm text-slate-500 mt-1.5 font-medium">
+                                Thống kê từ {dateRange.start.split('-').reverse().join('/')} đến {dateRange.end.split('-').reverse().join('/')}
+                            </p>
                         </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 w-full md:w-auto bg-white p-1.5 rounded-2xl border border-slate-100 shadow-sm">
-                        <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-100">
+                        <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl border border-slate-100 relative group">
                             <CalendarIcon className="w-4 h-4 text-slate-400" />
-                            <input
-                                type="date"
-                                value={dateRange.start}
-                                onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
-                                className="bg-transparent text-sm font-bold text-slate-700 focus:outline-none w-[110px]"
-                            />
-                            <span className="text-slate-400">-</span>
-                            <input
-                                type="date"
-                                value={dateRange.end}
-                                onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
-                                className="bg-transparent text-sm font-bold text-slate-700 focus:outline-none w-[110px]"
-                            />
+                            <div className="flex items-center gap-1 text-sm font-bold text-slate-700">
+                                <div className="relative">
+                                    <button
+                                        onClick={() => startInputRef.current?.showPicker()}
+                                        className="hover:text-blue-600 transition-colors"
+                                    >
+                                        {dateRange.start.split('-').reverse().join('/')}
+                                    </button>
+                                    <input
+                                        ref={startInputRef}
+                                        type="date"
+                                        value={dateRange.start}
+                                        onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
+                                        className="absolute opacity-0 w-0 h-0 pointer-events-none"
+                                    />
+                                </div>
+                                <span className="text-slate-400">-</span>
+                                <div className="relative">
+                                    <button
+                                        onClick={() => endInputRef.current?.showPicker()}
+                                        className="hover:text-blue-600 transition-colors"
+                                    >
+                                        {dateRange.end.split('-').reverse().join('/')}
+                                    </button>
+                                    <input
+                                        ref={endInputRef}
+                                        type="date"
+                                        value={dateRange.end}
+                                        onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
+                                        className="absolute opacity-0 w-0 h-0 pointer-events-none"
+                                    />
+                                </div>
+                            </div>
                         </div>
 
                         <div className="w-px h-6 bg-slate-100 mx-1" />
 
-                        <button className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-emerald-200 active:scale-95">
-                            <DownloadIcon className="w-4 h-4" />
+                        <button
+                            onClick={handleExport}
+                            disabled={isExporting}
+                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95 disabled:opacity-50"
+                        >
+                            {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <DownloadIcon className="w-4 h-4" />}
                             Xuất Excel
                         </button>
                     </div>
@@ -190,7 +240,26 @@ export default function ReportPage() {
                         </div>
 
                         <div className="flex items-center gap-3 w-full sm:w-auto">
-                            <button className="flex-1 sm:flex-none h-10 px-4 flex items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                            <div className="relative flex-1 sm:flex-none">
+                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <Building2 className="w-4 h-4 text-slate-400" />
+                                </div>
+                                <select
+                                    value={selectedDept}
+                                    onChange={(e) => setSelectedDept(e.target.value)}
+                                    className="block w-full h-10 pl-10 pr-10 border border-slate-200 rounded-xl bg-white text-sm font-bold text-slate-600 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
+                                >
+                                    <option value="">Tất cả phòng ban</option>
+                                    {(departments as any)?.map((dept: any) => (
+                                        <option key={dept.id} value={dept.id}>{dept.name}</option>
+                                    ))}
+                                </select>
+                                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <ChevronDown className="w-4 h-4 text-slate-400" />
+                                </div>
+                            </div>
+
+                            <button className="h-10 px-4 flex items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
                                 <FilterIcon className="w-4 h-4" />
                                 Bộ lọc
                             </button>
@@ -208,13 +277,13 @@ export default function ReportPage() {
                         <table className="w-full min-w-[1000px]">
                             <thead>
                                 <tr className="bg-slate-50/80 border-b border-slate-100">
-                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider w-[60px]">STT</th>
-                                    <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Mã NV</th>
-                                    <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Họ và tên</th>
-                                    <th className="py-4 px-6 text-left text-[11px] font-black text-slate-400 uppercase tracking-wider">Phòng ban</th>
-                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider">Đã ăn/Tổng</th>
-                                    <th className="py-4 px-6 text-center text-[11px] font-black text-slate-400 uppercase tracking-wider">Bỏ lỡ</th>
-                                    <th className="py-4 px-6 text-right text-[11px] font-black text-slate-400 uppercase tracking-wider">Tổng tiền</th>
+                                    <th className="py-4 px-6 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider w-[60px]">STT</th>
+                                    <th className="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Mã NV</th>
+                                    <th className="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Họ và tên</th>
+                                    <th className="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Phòng ban</th>
+                                    <th className="py-4 px-6 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Đã ăn/Tổng</th>
+                                    <th className="py-4 px-6 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Bỏ lỡ</th>
+                                    <th className="py-4 px-6 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổng tiền</th>
                                     <th className="py-4 px-6 w-[50px]"></th>
                                 </tr>
                             </thead>
@@ -226,7 +295,7 @@ export default function ReportPage() {
                                         </td>
                                     </tr>
                                 ) : (
-                                    paginatedItems.map((item, index) => (
+                                    paginatedItems.map((item: any, index: number) => (
                                         <tr key={item.id} className="group hover:bg-blue-50/50 transition-colors">
                                             <td className="py-4 px-6 text-center text-sm font-bold text-slate-400 font-mono">
                                                 {String((page - 1) * pageSize + index + 1).padStart(2, '0')}
@@ -237,7 +306,7 @@ export default function ReportPage() {
                                                     <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500">
                                                         {(item.name || '?').split(' ').pop()?.substring(0, 1)}
                                                     </div>
-                                                    <span className="text-sm font-bold text-slate-900">{item.name || 'N/A'}</span>
+                                                    <span className="text-[15px] font-medium text-slate-900">{item.name || 'N/A'}</span>
                                                 </div>
                                             </td>
                                             <td className="py-4 px-6 text-sm font-medium text-slate-600">

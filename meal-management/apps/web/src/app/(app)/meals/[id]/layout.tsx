@@ -12,6 +12,7 @@ import toast from 'react-hot-toast';
 import { Modal, Button, Input, ConfirmDialog } from '@/components/ui';
 import QRCode from 'qrcode';
 import { Html5Qrcode } from 'html5-qrcode';
+import { playCheckinSuccess, playCheckinError } from '@/lib/utils/audio';
 
 // --- Premium Icons ---
 
@@ -170,13 +171,18 @@ export default function MealDetailLayout({
             toast.error('Vui lòng nhập đầy đủ Mã NV và Mã bí mật');
             return;
         }
-        await manualCheckin.mutateAsync({
-            mealEventId: id,
-            employeeCode: manualCode,
-            secretCode: manualSecret
-        });
-        setManualCode('');
-        setManualSecret('');
+        try {
+            await manualCheckin.mutateAsync({
+                mealEventId: id,
+                employeeCode: manualCode,
+                secretCode: manualSecret
+            });
+            playCheckinSuccess();
+            setManualCode('');
+            setManualSecret('');
+        } catch (error) {
+            playCheckinError();
+        }
     };
 
     const handleOpenMealQr = async () => {
@@ -202,14 +208,20 @@ export default function MealDetailLayout({
             // Assuming format: {"id": "...", "type": "EMPLOYEE", ...}
             const data = JSON.parse(decodedText);
             if (data.id) {
-                await scanEmployee.mutateAsync({
-                    mealEventId: id,
-                    employeeId: data.id
-                });
-                setIsScannerOpen(false);
+                try {
+                    await scanEmployee.mutateAsync({
+                        mealEventId: id,
+                        employeeId: data.id
+                    });
+                    playCheckinSuccess();
+                    setIsScannerOpen(false);
+                } catch (error) {
+                    playCheckinError();
+                }
             }
         } catch (err) {
             console.error('Scan parse error:', err);
+            playCheckinError();
             toast.error('Mã QR không hợp lệ');
         }
     };

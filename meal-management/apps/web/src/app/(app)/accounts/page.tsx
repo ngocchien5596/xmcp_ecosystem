@@ -109,75 +109,75 @@ export default function AccountManagementContent() {
                     </div>
                 </div>
 
-                {/* 2. Filter Bar */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
-                    <div className="lg:col-span-4 relative group">
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                            <Search className="w-4 h-4" />
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Tìm tên hoặc MNV..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full h-11 pl-10 pr-4 bg-white border border-slate-100 rounded-2xl text-[15px] font-medium text-slate-900 shadow-sm placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/50 transition-all"
-                        />
-                    </div>
 
-                    <div className="lg:col-span-8 flex flex-wrap lg:flex-nowrap items-center gap-3">
-                        <div className="flex-1 min-w-[180px] relative">
-                            <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
-                                <Building2 className="w-4 h-4" />
-                            </div>
-                            <select
-                                value={filterDept}
-                                onChange={(e) => setFilterDept(e.target.value)}
-                                className="w-full h-11 pl-10 pr-10 bg-white border border-slate-100 rounded-2xl text-[14px] font-bold text-slate-700 shadow-sm focus:outline-none focus:border-blue-500/50 appearance-none cursor-pointer"
-                            >
-                                <option value="all">Tất cả phòng ban</option>
-                                {departments?.map((dept) => (
-                                    <option key={dept.id} value={dept.name}>{dept.name}</option>
-                                ))}
-                            </select>
-                            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                        </div>
-
-                        <div className="flex-1 min-w-[180px] relative">
-                            <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
-                                <ShieldCheck className="w-4 h-4" />
-                            </div>
-                            <select
-                                value={filterStatus}
-                                onChange={(e) => setFilterStatus(e.target.value)}
-                                className="w-full h-11 pl-10 pr-10 bg-white border border-slate-100 rounded-2xl text-[14px] font-bold text-slate-700 shadow-sm focus:outline-none focus:border-blue-500/50 appearance-none cursor-pointer"
-                            >
-                                <option value="all">Tất cả trạng thái</option>
-                                <option value="active">Hoạt động</option>
-                                <option value="inactive">Ngưng hoạt động</option>
-                            </select>
-                            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                        </div>
-
-                        <div className="px-4 h-11 bg-slate-100/50 border border-slate-100 rounded-2xl flex items-center gap-3 shrink-0">
-                            <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Tổng cộng</span>
-                            <span className="text-[15px] font-black text-blue-600">{filteredAccounts.length}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* 3. Table Container */}
                 <div className="bg-white rounded-[24px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
+                    {/* Integrated Toolbar */}
+                    <div className="p-4 border-b border-slate-50 flex flex-col lg:flex-row gap-4 items-center justify-between bg-white">
+                        <div className="relative flex-1 w-full lg:max-w-md">
+                            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                                <Search className="w-4 h-4" />
+                            </div>
+                            <input
+                                type="text"
+                                placeholder="Tìm tên hoặc MNV..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="w-full h-10 pl-10 pr-4 bg-slate-50/50 border border-slate-100 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/30 transition-all"
+                            />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                            <div className="relative min-w-[160px] flex-1 lg:flex-none">
+                                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                                    <Building2 className="w-4 h-4" />
+                                </div>
+                                <select
+                                    value={filterDept}
+                                    onChange={(e) => setFilterDept(e.target.value)}
+                                    className="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/30 appearance-none cursor-pointer transition-all"
+                                >
+                                    <option value="all">Phòng ban</option>
+                                    {departments?.map((dept) => (
+                                        <option key={dept.id} value={dept.name}>{dept.name}</option>
+                                    ))}
+                                </select>
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                            </div>
+
+                            <div className="relative min-w-[140px] flex-1 lg:flex-none">
+                                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                                    <ShieldCheck className="w-4 h-4" />
+                                </div>
+                                <select
+                                    value={filterStatus}
+                                    onChange={(e) => setFilterStatus(e.target.value)}
+                                    className="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/30 appearance-none cursor-pointer transition-all"
+                                >
+                                    <option value="all">Trạng thái</option>
+                                    <option value="active">Hoạt động</option>
+                                    <option value="inactive">Ngưng</option>
+                                </select>
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                            </div>
+
+                            <div className="h-10 px-4 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-2.5 shrink-0 hidden sm:flex">
+                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tổng cộng</span>
+                                <span className="text-sm font-black text-blue-600">{filteredAccounts.length}</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <div className="overflow-x-auto">
                         <table className="w-full text-left">
                             <thead>
                                 <tr className="bg-slate-50/80 border-b border-slate-100">
-                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Mã NV</th>
-                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Họ tên nhân viên</th>
-                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Phòng ban</th>
-                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Vai trò</th>
-                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">Ngày tạo</th>
-                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest text-center">Trạng thái</th>
-                                    <th className="py-4 px-6 text-[11px] font-black text-slate-400 uppercase tracking-widest text-right">Thao tác</th>
+                                    <th className="py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Mã NV</th>
+                                    <th className="py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Họ tên nhân viên</th>
+                                    <th className="py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Phòng ban</th>
+                                    <th className="py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Vai trò</th>
+                                    <th className="py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider">Ngày tạo</th>
+                                    <th className="py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider text-center">Trạng thái</th>
+                                    <th className="py-4 px-6 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
@@ -191,27 +191,17 @@ export default function AccountManagementContent() {
                                     filteredAccounts.map((account) => (
                                         <tr key={account.id} className="group hover:bg-blue-50/50 transition-colors">
                                             <td className="py-4 px-6">
-                                                <span className="text-sm font-black font-mono text-slate-500 tracking-wider">
+                                                <span className="text-sm font-bold font-mono text-slate-500 tracking-wider">
                                                     {account.employeeCode}
                                                 </span>
                                             </td>
-                                            <td className="py-4 px-6">
-                                                <div className="flex items-center gap-3">
-                                                    <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-xs font-black text-slate-500 border border-slate-200">
-                                                        {account.fullName.split(' ').pop()?.substring(0, 1)}
-                                                    </div>
-                                                    <span className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
-                                                        {account.fullName}
-                                                    </span>
-                                                </div>
+                                            <td className="py-4 px-6 text-sm font-medium text-slate-900 group-hover:text-blue-600 transition-colors">
+                                                {account.fullName}
                                             </td>
                                             <td className="py-4 px-6">
-                                                <div className="flex items-center gap-2">
-                                                    <Building2 className="w-3.5 h-3.5 text-slate-300" />
-                                                    <span className="text-sm font-medium text-slate-600">
-                                                        {account.department}
-                                                    </span>
-                                                </div>
+                                                <span className="text-sm font-medium text-slate-600">
+                                                    {account.department}
+                                                </span>
                                             </td>
                                             <td className="py-4 px-6">
                                                 {account.role === 'ADMIN_SYSTEM' ? (
@@ -251,7 +241,7 @@ export default function AccountManagementContent() {
                                                 )}
                                             </td>
                                             <td className="py-4 px-6 text-right">
-                                                <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                                                <div className="flex items-center justify-end gap-1 transition-all">
                                                     <Link
                                                         href={`/accounts/${account.id}/edit`}
                                                         className="p-2 hover:bg-blue-50 rounded-xl text-slate-400 hover:text-blue-600 transition-colors"

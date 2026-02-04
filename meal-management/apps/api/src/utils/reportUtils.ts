@@ -43,6 +43,6 @@ export function calculateReportStats(
         meals: totalRegistered,
         eaten: totalEaten,
         skipped: totalSkipped,
-        total: totalRegistered * MEAL_PRICE
+        total: (totalEaten + totalSkipped) * MEAL_PRICE
     };
 }

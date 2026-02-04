@@ -124,12 +124,28 @@ function CreateMealForm({ onSuccess }: { onSuccess: () => void }) {
         <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
                 <label className="text-sm font-black text-slate-700 ml-1">Ngày diễn ra</label>
-                <Input
-                    name="mealDate"
-                    type="date"
-                    required
-                    defaultValue={new Date().toISOString().split('T')[0]}
-                />
+                <div className="relative">
+                    <input
+                        type="date"
+                        id="createMealDate"
+                        name="mealDate"
+                        required
+                        defaultValue={new Date().toISOString().split('T')[0]}
+                        onChange={(e) => {
+                            const display = document.getElementById('createMealDateDisplay');
+                            if (display) display.textContent = e.target.value.split('-').reverse().join('/');
+                        }}
+                        className="absolute opacity-0 w-0 h-0"
+                    />
+                    <button
+                        type="button"
+                        onClick={() => (document.getElementById('createMealDate') as HTMLInputElement)?.showPicker()}
+                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 flex items-center justify-between shadow-sm hover:border-blue-200 transition-all"
+                    >
+                        <span id="createMealDateDisplay">{new Date().toISOString().split('T')[0].split('-').reverse().join('/')}</span>
+                        <CalendarIcon className="w-4 h-4 text-slate-400" />
+                    </button>
+                </div>
             </div>
             <div className="space-y-2">
                 <label className="text-sm font-black text-slate-700 ml-1">Loại bữa ăn</label>
