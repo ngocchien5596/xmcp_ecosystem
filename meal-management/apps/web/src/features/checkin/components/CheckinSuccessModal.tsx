@@ -52,10 +52,10 @@ export function CheckinSuccessModal({ isOpen, onClose, data, mealInfo }: Checkin
                     <div className="space-y-4">
                         <div className="text-center">
                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Nhân viên</p>
-                            <p className="text-xl font-black text-slate-900 leading-tight">
-                                {employee?.fullName}
-                            </p>
-                            <p className="text-sm font-bold text-blue-600 mt-0.5">MSNV: {employee?.employeeCode}</p>
+                            <div className="flex-1 text-left min-w-0">
+                                <h4 className="text-[15px] font-black text-vttext-primary truncate">{employee?.fullName}</h4>
+                                <p className="text-sm font-bold text-brand mt-0.5">MSNV: {employee?.employeeCode}</p>
+                            </div>
                         </div>
 
                         <div className="w-full h-px bg-slate-200" />

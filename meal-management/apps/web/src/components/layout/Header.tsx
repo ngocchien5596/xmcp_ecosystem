@@ -68,15 +68,15 @@ export function Header({ user }: HeaderProps) {
             {/* Right - User */}
             <div className="flex items-center gap-4">
                 <div className="text-right">
-                    <div className="font-semibold text-gray-900">{user?.fullName || 'Guest'}</div>
-                    <div className="text-sm text-gray-500">MNV: {user?.employeeCode || '---'}</div>
+                    <div className="font-semibold text-vttext-primary">{user?.fullName || 'Guest'}</div>
+                    <div className="text-sm text-vttext-secondary">MNV: {user?.employeeCode || '---'}</div>
                 </div>
-                <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                <div className="w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-semibold">
                     {user?.fullName ? getInitial(user.fullName) : 'G'}
                 </div>
                 <button
                     onClick={logout}
-                    className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all duration-200"
+                    className="p-2 text-vttext-muted hover:text-brand hover:bg-brand-soft rounded-lg transition-all duration-200"
                     title="Đăng xuất"
                 >
                     <LogOut className="w-5 h-5" />

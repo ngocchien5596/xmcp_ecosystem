@@ -18,6 +18,41 @@ const config: Config = {
         },
         extend: {
             colors: {
+                brand: {
+                    DEFAULT: 'rgb(var(--vt-primary) / <alpha-value>)',
+                    hover: 'rgb(var(--vt-primary-hover) / <alpha-value>)',
+                    pressed: 'rgb(var(--vt-primary-pressed) / <alpha-value>)',
+                    soft: 'rgb(var(--vt-primary-soft) / <alpha-value>)',
+                    soft2: 'rgb(var(--vt-primary-soft2) / <alpha-value>)',
+                },
+                vttext: {
+                    primary: 'rgb(var(--vt-text-primary) / <alpha-value>)',
+                    secondary: 'rgb(var(--vt-text-secondary) / <alpha-value>)',
+                    muted: 'rgb(var(--vt-text-muted) / <alpha-value>)',
+                    inverse: 'rgb(var(--vt-text-inverse) / <alpha-value>)',
+                },
+                surface: {
+                    bg: 'rgb(var(--vt-bg) / <alpha-value>)',
+                    1: 'rgb(var(--vt-surface) / <alpha-value>)',
+                    2: 'rgb(var(--vt-surface2) / <alpha-value>)',
+                },
+                vtborder: {
+                    DEFAULT: 'rgb(var(--vt-border) / <alpha-value>)',
+                    divider: 'rgb(var(--vt-divider) / <alpha-value>)',
+                },
+                state: {
+                    success: 'rgb(var(--vt-success) / <alpha-value>)',
+                    greenSoft: 'rgb(var(--vt-success-soft) / <alpha-value>)',
+                    warning: 'rgb(var(--vt-warning) / <alpha-value>)',
+                    amberSoft: 'rgb(var(--vt-warning-soft) / <alpha-value>)',
+                    danger: 'rgb(var(--vt-danger) / <alpha-value>)',
+                    redSoft: 'rgb(var(--vt-danger-soft) / <alpha-value>)',
+                    info: 'rgb(var(--vt-info) / <alpha-value>)',
+                    blueSoft: 'rgb(var(--vt-info-soft) / <alpha-value>)',
+                },
+                focus: {
+                    DEFAULT: 'rgb(var(--vt-focus))',
+                },
                 border: 'hsl(var(--border))',
                 input: 'hsl(var(--input))',
                 ring: 'hsl(var(--ring))',

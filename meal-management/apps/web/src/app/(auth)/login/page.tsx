@@ -109,7 +109,7 @@ export default function LoginPage() {
                                 value={employeeCode}
                                 onChange={(e) => setEmployeeCode(e.target.value)}
                                 placeholder="Nhập mã nhân viên ..."
-                                className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent placeholder:text-gray-400 placeholder:italic transition-all duration-200"
+                                className="w-full h-12 px-4 border border-vtborder rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent placeholder:text-vttext-muted placeholder:italic transition-all duration-200"
                                 required
                             />
                         </div>
@@ -123,18 +123,18 @@ export default function LoginPage() {
                                     height="18"
                                     viewBox="0 0 24 24"
                                     fill="currentColor"
-                                    className="text-gray-600"
+                                    className="text-vttext-secondary"
                                 >
                                     <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
                                 </svg>
-                                <span className="font-semibold text-gray-700">Mật khẩu</span>
+                                <span className="font-semibold text-vttext-secondary">Mật khẩu</span>
                             </label>
                             <input
                                 type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="••••••••"
-                                className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                                className="w-full h-12 px-4 border border-vtborder rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent transition-all duration-200"
                                 required
                             />
                         </div>
@@ -144,7 +144,7 @@ export default function LoginPage() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full h-12 bg-primary hover:bg-primary/90 text-white font-bold rounded-lg shadow-lg shadow-primary/20 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                className="w-full h-12 bg-brand hover:bg-brand-hover text-white font-bold rounded-lg shadow-lg shadow-brand/20 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 {isLoading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP'}
                             </button>
@@ -154,7 +154,7 @@ export default function LoginPage() {
                         <div className="text-center">
                             <a
                                 href="#"
-                                className="inline-block mt-4 text-primary font-medium underline text-sm hover:text-primary/80 transition-colors cursor-pointer"
+                                className="inline-block mt-4 text-brand font-medium underline text-sm hover:text-brand-hover transition-colors cursor-pointer"
                             >
                                 Quên mật khẩu, liên hệ với Admin để cấp lại
                             </a>

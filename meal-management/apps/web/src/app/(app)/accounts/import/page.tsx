@@ -15,7 +15,9 @@ import {
     FileSpreadsheet,
     ArrowRight,
     RefreshCcw,
-    Users
+    Users,
+    Upload,
+    Cloud
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
@@ -100,13 +102,13 @@ export default function ImportAccountContent() {
                     <div className="flex items-center gap-4 w-full md:w-auto">
                         <Link
                             href="/accounts"
-                            className="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 rounded-xl text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm active:scale-95"
+                            className="w-10 h-10 flex items-center justify-center bg-white border border-slate-200 rounded-xl text-slate-400 hover:text-brand hover:border-brand-soft2 transition-all shadow-sm active:scale-95"
                         >
                             <ChevronLeft className="w-6 h-6" />
                         </Link>
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
-                                <FileUp className="w-6 h-6 text-white" />
+                            <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand/20">
+                                <FileSpreadsheet className="w-6 h-6 text-white" />
                             </div>
                             <div>
                                 <h1 className="text-2xl font-black text-slate-900 leading-none">Import tài khoản</h1>
@@ -122,8 +124,8 @@ export default function ImportAccountContent() {
                         <div className="bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden p-8">
 
                             <div className="flex items-center gap-3 mb-8">
-                                <div className="w-10 h-10 flex items-center justify-center bg-blue-50 rounded-2xl">
-                                    <FileSpreadsheet className="w-5 h-5 text-blue-600" />
+                                <div className="w-10 h-10 flex items-center justify-center bg-brand-soft rounded-2xl">
+                                    <FileSpreadsheet className="w-5 h-5 text-brand" />
                                 </div>
                                 <div>
                                     <h2 className="text-lg font-black text-slate-800">Tải lên dữ liệu</h2>
@@ -140,8 +142,8 @@ export default function ImportAccountContent() {
                                 className={cn(
                                     "relative border-2 border-dashed rounded-[24px] h-72 flex flex-col items-center justify-center cursor-pointer transition-all duration-300",
                                     isDragging
-                                        ? "border-blue-500 bg-blue-50/50 scale-[0.99]"
-                                        : "border-slate-200 bg-slate-50/30 hover:border-blue-300 hover:bg-white hover:shadow-inner"
+                                        ? "border-brand bg-brand-soft/50 scale-[0.99]"
+                                        : "border-slate-200 bg-slate-50/30 hover:border-brand-soft2 hover:bg-white hover:shadow-inner"
                                 )}
                             >
                                 <input
@@ -154,23 +156,24 @@ export default function ImportAccountContent() {
 
                                 {file ? (
                                     <div className="text-center p-4 animate-in zoom-in duration-300">
-                                        <div className="w-20 h-20 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-blue-200 text-white">
+                                        <div className="w-20 h-20 bg-brand rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-brand/20 text-white">
                                             <FileSpreadsheet className="w-8 h-8" />
                                         </div>
                                         <p className="text-lg font-black text-slate-900 truncate max-w-xs">{file.name}</p>
                                         <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">{(file.size / 1024).toFixed(2)} KB</p>
-                                        <div className="inline-flex items-center gap-2 mt-4 text-blue-600 font-black text-[11px] uppercase tracking-widest bg-blue-50 px-4 py-2 rounded-full border border-blue-100">
+                                        <div className="inline-flex items-center gap-2 mt-4 text-brand font-black text-[11px] uppercase tracking-widest bg-brand-soft px-4 py-2 rounded-full border border-brand-soft2">
                                             Nhấn để đổi file khác
                                         </div>
                                     </div>
                                 ) : (
                                     <div className="text-center">
-                                        <div className="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mx-auto mb-6 text-slate-300">
-                                            <UploadCloud className="w-10 h-10" />
+                                        <div className="w-20 h-20 bg-brand-soft rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-brand/20 text-white">
+                                            <Upload className="w-10 h-10" />
                                         </div>
-                                        <p className="text-[15px] font-bold text-slate-600">
-                                            <span className="text-blue-600">Click để tải lên</span> hoặc kéo thả file
-                                        </p>
+                                        <div className="inline-flex items-center gap-2 mt-4 text-brand font-black text-[11px] uppercase tracking-widest bg-brand-soft px-4 py-2 rounded-full border border-brand-soft2">
+                                            <Cloud className="w-3.5 h-3.5" />
+                                            Đã sẵn sàng
+                                        </div>
                                         <p className="text-[11px] font-black text-slate-400 mt-3 uppercase tracking-[0.2em]">XLSX, XLS (Tối đa 10MB)</p>
                                     </div>
                                 )}
@@ -188,9 +191,9 @@ export default function ImportAccountContent() {
                                             toast.error('Lỗi tải file mẫu', { id: 'dl-template' });
                                         }
                                     }}
-                                    className="flex items-center gap-2 text-xs font-black text-slate-500 hover:text-blue-600 transition-colors uppercase tracking-widest group"
+                                    className="flex items-center gap-2 text-xs font-black text-slate-500 hover:text-brand transition-colors uppercase tracking-widest group"
                                 >
-                                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
+                                    <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center group-hover:bg-brand-soft transition-colors">
                                         <Download className="w-4 h-4" />
                                     </div>
                                     Tải file mẫu (.xlsx)
@@ -199,7 +202,7 @@ export default function ImportAccountContent() {
                                 <button
                                     onClick={handleImport}
                                     disabled={!file || isImporting}
-                                    className="w-full sm:w-auto h-12 px-10 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-2xl flex items-center justify-center gap-3 transition-all shadow-lg shadow-blue-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed uppercase text-[13px] tracking-wider"
+                                    className="w-full sm:w-auto h-12 px-10 bg-brand hover:bg-brand-hover text-white font-black rounded-2xl flex items-center justify-center gap-3 transition-all shadow-lg shadow-brand/20 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed uppercase text-[13px] tracking-wider"
                                 >
                                     {isImporting ? (
                                         <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
@@ -223,9 +226,9 @@ export default function ImportAccountContent() {
                                     <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Tạo mới</span>
                                     <span className="text-3xl font-black text-emerald-600 leading-none">{importResult?.created || 0}</span>
                                 </div>
-                                <div className="bg-blue-50/50 p-5 rounded-3xl border border-blue-100 shadow-sm flex flex-col gap-1">
-                                    <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Cập nhật</span>
-                                    <span className="text-3xl font-black text-blue-600 leading-none">{importResult?.updated || 0}</span>
+                                <div className="bg-brand-soft/50 p-5 rounded-3xl border border-brand-soft2 shadow-sm flex flex-col gap-1">
+                                    <span className="text-[10px] font-black text-brand uppercase tracking-widest">Cập nhật</span>
+                                    <span className="text-3xl font-black text-brand leading-none">{importResult?.updated || 0}</span>
                                 </div>
                                 <div className="bg-rose-50/50 p-5 rounded-3xl border border-rose-100 shadow-sm flex flex-col gap-1">
                                     <span className="text-[10px] font-black text-rose-600 uppercase tracking-widest">Thất bại</span>
@@ -237,7 +240,7 @@ export default function ImportAccountContent() {
                             <div className="bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
                                 <div className="px-8 py-5 border-b border-slate-50 flex items-center justify-between bg-slate-50/30">
                                     <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Dữ liệu đã nhập</h3>
-                                    <span className="text-[11px] font-black bg-blue-600 text-white px-3 py-1 rounded-full uppercase tracking-wider">
+                                    <span className="text-[11px] font-black bg-brand text-white px-3 py-1 rounded-full uppercase tracking-wider">
                                         {(importResult?.importedItems || []).length} Nhân viên
                                     </span>
                                 </div>
@@ -261,7 +264,7 @@ export default function ImportAccountContent() {
                                                                 <CheckCircle2 className="w-3 h-3" /> Tạo mới
                                                             </span>
                                                         ) : (
-                                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100 uppercase tracking-wider">
+                                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-brand bg-brand-soft px-2.5 py-1 rounded-lg border border-brand-soft2 uppercase tracking-wider">
                                                                 Cập nhật
                                                             </span>
                                                         )}
@@ -287,10 +290,9 @@ export default function ImportAccountContent() {
                                         <div className="w-10 h-10 bg-rose-100 rounded-2xl flex items-center justify-center">
                                             <AlertCircle className="w-5 h-5 text-rose-600" />
                                         </div>
-                                        <div>
-                                            <h3 className="text-sm font-black text-rose-800 uppercase tracking-widest">Chi tiết các lỗi</h3>
-                                            <p className="text-xs text-rose-500 font-medium">Vui lòng kiểm tra lại file Excel theo thông tin dưới đây</p>
-                                        </div>
+                                        <FileSpreadsheet className="w-5 h-5 text-brand" />
+                                        <h2 className="text-sm font-black text-vttext-primary uppercase tracking-wider">Tải lên file dữ liệu nhân viên</h2>
+                                        <p className="text-xs text-rose-500 font-medium">Vui lòng kiểm tra lại file Excel theo thông tin dưới đây</p>
                                     </div>
                                     <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2">
                                         {(importResult?.errors || []).map((err: any, idx: number) => (

@@ -105,7 +105,7 @@ export default function EditAccountPage({ params }: { params: { id: string } }) 
                 <AlertCircle className="w-8 h-8" />
             </div>
             <h2 className="text-xl font-black text-slate-900">Không tìm thấy tài khoản</h2>
-            <Link href="/accounts" className="text-blue-600 font-bold hover:underline">Quay lại danh sách</Link>
+            <Link href="/accounts" className="text-brand font-bold hover:underline">Quay lại danh sách</Link>
         </div>
     );
 
@@ -123,7 +123,7 @@ export default function EditAccountPage({ params }: { params: { id: string } }) 
                             <ChevronLeft className="w-6 h-6" />
                         </Link>
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                            <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand/20">
                                 <User className="w-6 h-6 text-white" />
                             </div>
                             <div>
@@ -178,7 +178,7 @@ export default function EditAccountPage({ params }: { params: { id: string } }) 
                             <div className="space-y-6">
                                 <div className="flex items-center gap-2 mb-2">
                                     <div className="w-7 h-7 bg-blue-50 rounded-lg flex items-center justify-center">
-                                        <User className="w-4 h-4 text-blue-600" />
+                                        <User className="w-4 h-4 text-brand" />
                                     </div>
                                     <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">Thông tin cơ bản</h3>
                                 </div>
@@ -378,7 +378,7 @@ export default function EditAccountPage({ params }: { params: { id: string } }) 
                             <button
                                 type="submit"
                                 disabled={updateAccount.isPending}
-                                className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-black rounded-2xl transition-all shadow-lg shadow-blue-200 active:scale-[0.98] flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-8 py-3 bg-brand hover:bg-brand-hover text-white text-sm font-black rounded-2xl transition-all shadow-lg shadow-brand/20 active:scale-[0.98] flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {updateAccount.isPending ? (
                                     <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />

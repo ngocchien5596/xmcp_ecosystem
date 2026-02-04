@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/features/auth/store';
 import toast from 'react-hot-toast';
@@ -21,6 +21,7 @@ import {
 } from '@/features/system';
 import { ConfirmDialog } from '@/components/ui';
 import { format, parseISO, addDays } from 'date-fns';
+import { cn } from '@/lib/utils/cn';
 
 const DollarIcon = () => (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600">
@@ -57,7 +58,7 @@ const BuildingListIcon = () => (
 );
 
 const BriefcaseIcon = () => (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-brand">
         <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
         <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
     </svg>
@@ -102,9 +103,17 @@ const CalendarIcon = ({ className }: { className?: string }) => (
     </svg>
 );
 
+const SettingsIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+        <circle cx="12" cy="12" r="3" />
+    </svg>
+);
+
 export default function SystemConfigContent() {
     const { user } = useAuthStore();
     const router = useRouter();
+    const dateInputRef = useRef<HTMLInputElement>(null);
     const isSystemAdmin = user?.role === 'ADMIN_SYSTEM';
 
     useEffect(() => {
@@ -315,9 +324,14 @@ export default function SystemConfigContent() {
 
     return (
         <div className="w-full min-h-screen bg-[#f8fafc] px-7 py-6">
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold text-gray-900 mb-1">Cấu hình hệ thống</h1>
-                <p className="text-[15px] text-gray-500">Quản lý các thiết lập chung cho toàn hệ thống suất ăn</p>
+            <div className="flex items-center gap-4 mb-10">
+                <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand/20">
+                    <SettingsIcon className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                    <h1 className="text-2xl font-black text-vttext-primary leading-none">Cấu hình hệ thống</h1>
+                    <p className="text-sm text-vttext-muted mt-1.5 font-medium">Quản lý các thiết lập chung cho toàn hệ thống suất ăn</p>
+                </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7 mb-7">
@@ -332,9 +346,10 @@ export default function SystemConfigContent() {
                         </div>
                         <button
                             onClick={openCreatePriceModal}
-                            className="text-sm text-blue-600 font-medium hover:underline"
+                            className="flex items-center gap-1.5 text-brand hover:text-brand-hover transition-colors text-sm font-semibold"
                         >
-                            + Cập nhật giá
+                            <PlusCircleIcon />
+                            Cập nhật giá
                         </button>
                     </div>
 
@@ -367,7 +382,7 @@ export default function SystemConfigContent() {
                                                     {!p.endDate && (
                                                         <button
                                                             onClick={() => openEditPriceModal(p)}
-                                                            className="text-gray-400 hover:text-blue-600 p-1 rounded hover:bg-gray-100 transition-colors"
+                                                            className="text-vttext-muted hover:text-brand p-1 rounded hover:bg-brand-soft transition-colors"
                                                             title="Sửa giá"
                                                         >
                                                             <EditIcon />
@@ -398,13 +413,13 @@ export default function SystemConfigContent() {
                     </p>
 
                     <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Thời gian chốt hằng ngày</label>
+                        <label className="block text-sm font-medium text-vttext-secondary mb-2">Thời gian chốt hằng ngày</label>
                         <div className="relative">
                             <input
                                 type="text"
                                 value={cutOffHour}
                                 onChange={(e) => setCutOffHour(e.target.value)}
-                                className="w-full h-11 pl-4 pr-12 bg-white border border-gray-300 rounded-lg text-gray-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all"
+                                className="w-full h-11 pl-4 pr-12 bg-white border border-vtborder rounded-lg text-vttext-primary text-[15px] focus:outline-none focus:ring-2 focus:ring-focus focus:border-brand transition-all"
                             />
                             <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
                                 <SmallClockIcon />
@@ -416,7 +431,7 @@ export default function SystemConfigContent() {
                         <button
                             onClick={() => handleSaveConfig('CUT_OFF_HOUR', cutOffHour)}
                             disabled={isSaving}
-                            className="px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
+                            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
                         >
                             <SaveIcon />
                             Lưu thay đổi
@@ -440,7 +455,7 @@ export default function SystemConfigContent() {
                         </div>
                         <button
                             onClick={() => openCreateModal('dept')}
-                            className="flex items-center gap-1.5 text-[#2563eb] hover:text-blue-700 transition-colors text-sm font-semibold"
+                            className="flex items-center gap-1.5 text-brand hover:text-brand-hover transition-colors text-sm font-semibold"
                         >
                             < PlusCircleIcon />
                             Thêm mới
@@ -499,7 +514,7 @@ export default function SystemConfigContent() {
                         </div>
                         <button
                             onClick={() => openCreateModal('pos')}
-                            className="flex items-center gap-1.5 text-[#2563eb] hover:text-blue-700 transition-colors text-sm font-semibold"
+                            className="flex items-center gap-1.5 text-brand hover:text-brand-hover transition-colors text-sm font-semibold"
                         >
                             < PlusCircleIcon />
                             Thêm mới
@@ -526,7 +541,7 @@ export default function SystemConfigContent() {
                                         <td className="py-4 px-5 flex justify-end gap-3">
                                             <button
                                                 onClick={() => openEditModal('pos', pos)}
-                                                className="text-gray-400 hover:text-blue-600 transition-colors"
+                                                className="text-vttext-muted hover:text-brand transition-colors"
                                             >
                                                 <EditIcon />
                                             </button>
@@ -573,14 +588,14 @@ export default function SystemConfigContent() {
                                 <div className="p-5 grid gap-4">
                                     <button
                                         onClick={() => handleSelectPriceMode('tomorrow')}
-                                        className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+                                        className="flex items-center gap-4 p-4 border border-vtborder rounded-lg hover:border-brand-soft hover:bg-brand-soft transition-all text-left group"
                                     >
-                                        <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-200">
+                                        <div className="w-10 h-10 rounded-full bg-brand-soft text-brand flex items-center justify-center flex-shrink-0 group-hover:bg-brand-soft2">
                                             <CalendarIcon className="w-5 h-5" />
                                         </div>
                                         <div>
-                                            <div className="font-medium text-gray-900">Áp dụng từ ngày mai</div>
-                                            <div className="text-sm text-gray-500">Cập nhật nhanh, áp dụng ngay sau 0h đêm nay</div>
+                                            <div className="font-medium text-vttext-primary">Áp dụng từ ngày mai</div>
+                                            <div className="text-sm text-vttext-muted">Cập nhật nhanh, áp dụng ngay sau 0h đêm nay</div>
                                         </div>
                                     </button>
 
@@ -607,7 +622,7 @@ export default function SystemConfigContent() {
                                                 value={newPriceValue}
                                                 onChange={e => setNewPriceValue(e.target.value)}
                                                 autoFocus
-                                                className="w-full h-10 pl-3 pr-8 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                className="w-full h-10 pl-3 pr-8 border border-vtborder rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-brand"
                                                 placeholder="Nhập giá tiền..."
                                             />
                                             <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-gray-400">₫</div>
@@ -616,15 +631,31 @@ export default function SystemConfigContent() {
 
                                     {(editingPriceId || priceMode === 'custom') && (
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu hiệu lực</label>
-                                            <input
-                                                type="date"
-                                                value={newPriceDate}
-                                                onChange={e => setNewPriceDate(e.target.value)}
-                                                disabled={editingPriceId && !isLatestPrice}
-                                                min={!editingPriceId ? format(addDays(new Date(), 1), 'yyyy-MM-dd') : undefined}
-                                                className={`w-full h-10 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${editingPriceId && !isLatestPrice ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : ''}`}
-                                            />
+                                            <div className="relative">
+                                                <input
+                                                    type="date"
+                                                    ref={dateInputRef}
+                                                    value={newPriceDate}
+                                                    onChange={e => setNewPriceDate(e.target.value)}
+                                                    disabled={!!editingPriceId && !isLatestPrice}
+                                                    min={!editingPriceId ? format(addDays(new Date(), 1), 'yyyy-MM-dd') : undefined}
+                                                    className="absolute inset-0 opacity-0 -z-10"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => dateInputRef.current?.showPicker()}
+                                                    disabled={!!editingPriceId && !isLatestPrice}
+                                                    className={cn(
+                                                        "w-full h-11 px-4 bg-white border border-vtborder rounded-xl text-sm font-bold flex items-center justify-between shadow-sm transition-all",
+                                                        editingPriceId && !isLatestPrice
+                                                            ? "bg-surface-1 text-vttext-muted cursor-not-allowed"
+                                                            : "text-vttext-primary hover:border-brand"
+                                                    )}
+                                                >
+                                                    <span>{newPriceDate ? format(new Date(newPriceDate), 'dd/MM/yyyy') : 'Chọn ngày'}</span>
+                                                    <CalendarIcon className="w-4 h-4 text-vttext-muted" />
+                                                </button>
+                                            </div>
                                             {editingPriceId && !isLatestPrice ? (
                                                 <p className="text-xs text-amber-600 mt-1">Không thể sửa ngày bắt đầu của các mốc giá lịch sử.</p>
                                             ) : (
@@ -648,7 +679,7 @@ export default function SystemConfigContent() {
                                     type="text"
                                     value={newItemName}
                                     onChange={(e) => setNewItemName(e.target.value)}
-                                    className="w-full h-10 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full h-10 px-3 border border-vtborder rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-brand"
                                     placeholder={`Nhập tên ${activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}...`}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter') handleSaveItem();
@@ -680,7 +711,7 @@ export default function SystemConfigContent() {
                                             ? (!newPriceValue || (!editingPriceId && !newPriceDate))
                                             : (!newItemName.trim() || createDept.isPending || createPos.isPending || updateDept.isPending || updatePos.isPending)
                                     }
-                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+                                    className="px-4 py-2 bg-brand text-white rounded-lg text-sm font-medium hover:bg-brand-hover disabled:opacity-50"
                                 >
                                     {activeModal === 'price'
                                         ? (editingPriceId ? 'Cập nhật' : 'Lưu thay đổi')

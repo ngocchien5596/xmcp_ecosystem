@@ -6,12 +6,13 @@ import { authApi } from '@/features/auth/api';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils/cn';
 import {
-    ShieldCheck as ShieldIcon,
+    ShieldCheck,
     Lock,
     Eye,
     EyeOff,
     CheckCircle2,
-    Save
+    Save,
+    Loader2
 } from 'lucide-react';
 
 // --- Component ---
@@ -80,8 +81,8 @@ export default function ChangePasswordContent() {
                 {/* 1. Header Section */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
                     <div className="flex items-center gap-4 w-full md:w-auto">
-                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
-                            <ShieldIcon className="w-6 h-6 text-white" />
+                        <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand/20">
+                            <ShieldCheck className="w-6 h-6 text-white" />
                         </div>
                         <div>
                             <h1 className="text-2xl font-black text-slate-900 leading-none">Đổi mật khẩu</h1>
@@ -101,7 +102,7 @@ export default function ChangePasswordContent() {
                                 <div className="space-y-2.5">
                                     <label className="text-[13px] font-black text-slate-700 uppercase tracking-wider ml-1">Mật khẩu hiện tại</label>
                                     <div className="relative group">
-                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-brand transition-colors">
                                             <Lock className="w-5 h-5" />
                                         </div>
                                         <input
@@ -111,12 +112,12 @@ export default function ChangePasswordContent() {
                                             onChange={handleChange}
                                             required
                                             placeholder="Nhập mật khẩu cũ"
-                                            className="block w-full h-12 pl-12 pr-12 bg-slate-50 border border-slate-200 rounded-2xl text-[15px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all"
+                                            className="block w-full h-12 pl-12 pr-12 bg-slate-50 border border-slate-200 rounded-2xl text-[15px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-brand/10 focus:border-brand focus:bg-white transition-all"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => toggleShow('current')}
-                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 transition-colors"
+                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-brand-hover transition-colors"
                                         >
                                             {showPasswords.current ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                         </button>
@@ -133,7 +134,7 @@ export default function ChangePasswordContent() {
                                 <div className="space-y-2.5">
                                     <label className="text-[13px] font-black text-slate-700 uppercase tracking-wider ml-1">Mật khẩu mới</label>
                                     <div className="relative group">
-                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-brand transition-colors">
                                             <Lock className="w-5 h-5" />
                                         </div>
                                         <input
@@ -143,12 +144,12 @@ export default function ChangePasswordContent() {
                                             onChange={handleChange}
                                             required
                                             placeholder="Tạo mật khẩu mạnh"
-                                            className="block w-full h-12 pl-12 pr-12 bg-slate-50 border border-slate-200 rounded-2xl text-[15px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white transition-all"
+                                            className="block w-full h-12 pl-12 pr-12 bg-slate-50 border border-slate-200 rounded-2xl text-[15px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-brand/10 focus:border-brand focus:bg-white transition-all"
                                         />
                                         <button
                                             type="button"
                                             onClick={() => toggleShow('new')}
-                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 transition-colors"
+                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-brand-hover transition-colors"
                                         >
                                             {showPasswords.new ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                         </button>
@@ -179,7 +180,7 @@ export default function ChangePasswordContent() {
                                 <div className="space-y-2.5">
                                     <label className="text-[13px] font-black text-slate-700 uppercase tracking-wider ml-1">Xác nhận mật khẩu</label>
                                     <div className="relative group">
-                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-brand transition-colors">
                                             <Lock className="w-5 h-5" />
                                         </div>
                                         <input
@@ -191,13 +192,13 @@ export default function ChangePasswordContent() {
                                             placeholder="Nhập lại mật khẩu mới"
                                             className={cn(
                                                 "block w-full h-12 pl-12 pr-12 bg-slate-50 border rounded-2xl text-[15px] font-medium text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 transition-all",
-                                                formData.confirmPassword && !checks.match ? "border-red-300 focus:ring-red-500/10 focus:border-red-500" : "border-slate-200 focus:ring-blue-500/10 focus:border-blue-500 focus:bg-white"
+                                                formData.confirmPassword && !checks.match ? "border-red-300 focus:ring-red-500/10 focus:border-red-500" : "border-slate-200 focus:ring-brand/10 focus:border-brand focus:bg-white"
                                             )}
                                         />
                                         <button
                                             type="button"
                                             onClick={() => toggleShow('confirm')}
-                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 transition-colors"
+                                            className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-brand-hover transition-colors"
                                         >
                                             {showPasswords.confirm ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                         </button>
@@ -215,12 +216,16 @@ export default function ChangePasswordContent() {
                                     className={cn(
                                         "w-full h-13 rounded-2xl text-[16px] font-black shadow-lg transition-all active:scale-[0.98] mt-4 flex items-center justify-center gap-2",
                                         isValid
-                                            ? "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-200"
-                                            : "bg-slate-100 text-slate-400 shadow-none cursor-not-allowed"
+                                            ? "bg-brand hover:bg-brand-hover text-white shadow-brand/20"
+                                            : "bg-surface-1 text-vttext-muted cursor-not-allowed"
                                     )}
                                 >
-                                    {!isLoading && <Save className="w-4 h-4" />}
-                                    {isLoading ? 'Đang cập nhật...' : 'Cập nhật mật khẩu mới'}
+                                    {isLoading ? (
+                                        <>
+                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                            ĐANG XỬ LÝ...
+                                        </>
+                                    ) : 'CẬP NHẬT MẬT KHẨU'}
                                 </Button>
                             </form>
                         </div>

@@ -215,15 +215,21 @@ const DayCell = ({ data, now, onToggle }: { data: DayData; now: Date; onToggle: 
         if (type === 'skipped') return <div className="w-10 h-10 bg-rose-500 rounded-xl flex items-center justify-center shadow-lg shadow-rose-100 ring-2 ring-white group-hover:scale-110 transition-transform"><XIcon className="w-5 h-5 text-white" /></div>;
 
         if (type === 'registered') {
+            if (!available) {
+                return <div className="w-10 h-10 bg-state-info/50 rounded-xl flex items-center justify-center ring-2 ring-white"><CheckIcon className="w-5 h-5 text-white/50" /></div>;
+            }
             return (
-                <button onClick={() => onToggle(day, meal)} className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center cursor-pointer hover:bg-blue-700 hover:scale-110 transition-all shadow-lg shadow-blue-100 ring-2 ring-white">
+                <button
+                    onClick={() => onToggle(day, meal)}
+                    className="w-10 h-10 bg-state-info rounded-xl flex items-center justify-center cursor-pointer hover:bg-blue-600 hover:scale-110 transition-all shadow-lg shadow-blue-100 ring-2 ring-white"
+                >
                     <CheckIcon className="w-5 h-5 text-white" />
                 </button>
             );
         }
 
         // 2. Availability / Fallback
-        if (available || isTodayDate) {
+        if (available) {
             return (
                 <button onClick={() => onToggle(day, meal)} className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center cursor-pointer hover:bg-slate-200 hover:scale-110 transition-all ring-2 ring-white group">
                     <PlusIcon className="w-5 h-5 text-slate-400 group-hover:text-slate-600" />
@@ -238,18 +244,18 @@ const DayCell = ({ data, now, onToggle }: { data: DayData; now: Date; onToggle: 
     return (
         <div className={cn(
             "group min-h-[110px] p-3 rounded-2xl border transition-all duration-300 relative flex flex-col gap-2",
-            isTodayDate ? "bg-white border-blue-200 shadow-xl shadow-blue-50 z-10 scale-[1.02]" :
-                available ? "bg-white border-slate-100 hover:border-blue-100 hover:shadow-lg hover:shadow-slate-100" :
-                    "bg-slate-50/50 border-transparent opacity-60"
+            isTodayDate ? "bg-white border-brand-soft2 shadow-xl shadow-brand-soft/20 z-10 scale-[1.02] opacity-75" :
+                available ? "bg-white border-vtborder hover:border-brand-soft hover:shadow-lg hover:shadow-brand-soft/10" :
+                    "bg-surface-2 opacity-60"
         )}>
             <div className="flex justify-between items-start">
                 <span className={cn(
                     "text-lg font-bold tracking-tight",
-                    isTodayDate ? "text-blue-600" : available ? "text-slate-800" : "text-slate-400"
+                    isTodayDate ? "text-brand" : available ? "text-vttext-primary" : "text-vttext-muted"
                 )}>
                     {day}
                 </span>
-                {isTodayDate && <span className="text-[10px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full tracking-tighter">HÔM NAY</span>}
+                {isTodayDate && <span className="text-[10px] font-black bg-brand text-white px-2 py-0.5 rounded-full tracking-tighter">HÔM NAY</span>}
             </div>
 
             <div className="flex-1 flex flex-col justify-end gap-3 mt-1">
@@ -387,31 +393,31 @@ export default function DashboardPage() {
                 {/* 1. Header & Controls */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                        <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand/20">
                             <CalendarIcon className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-slate-900 leading-none">Lịch Ăn Của Tôi</h1>
-                            <p className="text-sm text-slate-500 mt-1.5 font-medium">Quản lý đăng ký suất ăn hàng ngày</p>
+                            <h1 className="text-2xl font-black text-vttext-primary leading-none">Lịch Ăn Của Tôi</h1>
+                            <p className="text-sm text-vttext-muted mt-1.5 font-medium">Quản lý đăng ký suất ăn hàng ngày</p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3 bg-white p-1.5 rounded-2xl border border-slate-100 shadow-sm">
-                        <button onClick={() => handleMonthChange(-1)} className="p-2 hover:bg-slate-50 rounded-xl transition-colors text-slate-400 hover:text-blue-600">
+                    <div className="flex items-center gap-3 bg-white p-1.5 rounded-2xl border border-vtborder shadow-sm">
+                        <button onClick={() => handleMonthChange(-1)} className="p-2 hover:bg-surface-2 rounded-xl transition-colors text-vttext-muted hover:text-brand">
                             <ChevronLeft />
                         </button>
                         <div className="px-4 text-center min-w-[140px]">
-                            <div className="font-bold text-slate-900 text-lg leading-tight">{MONTH_NAMES[selectedMonth]}</div>
-                            <div className="text-[11px] font-black text-slate-400 uppercase tracking-widest">{selectedYear}</div>
+                            <div className="font-bold text-vttext-primary text-lg leading-tight">{MONTH_NAMES[selectedMonth]}</div>
+                            <div className="text-[11px] font-black text-vttext-muted uppercase tracking-widest">{selectedYear}</div>
                         </div>
-                        <button onClick={() => handleMonthChange(1)} className="p-2 hover:bg-slate-50 rounded-xl transition-colors text-slate-400 hover:text-blue-600">
+                        <button onClick={() => handleMonthChange(1)} className="p-2 hover:bg-surface-2 rounded-xl transition-colors text-vttext-muted hover:text-brand">
                             <ChevronRight />
                         </button>
                     </div>
 
                     <button
                         onClick={() => setIsPresetOpen(true)}
-                        className="h-12 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
+                        className="h-12 px-6 bg-brand hover:bg-brand-hover text-white rounded-2xl font-bold flex items-center gap-2 shadow-lg shadow-brand/20 transition-all active:scale-[0.98]"
                     >
                         Đăng ký nhanh <ChevronDown />
                     </button>
@@ -420,14 +426,16 @@ export default function DashboardPage() {
                 {/* 2. KPI Section */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                     {[
-                        { label: 'Bữa đã ăn', value: formatNumber(kpi.totalEaten), color: 'emerald', icon: <UtensilsIcon className="w-5 h-5" /> },
-                        { label: 'Bữa bỏ lỡ', value: formatNumber(kpi.totalSkipped), color: 'rose', icon: <XIcon className="w-5 h-5" /> },
-                        { label: 'Tổng tiền', value: formatCurrency(kpi.totalCost), color: 'blue', icon: <CreditCardIcon className="w-5 h-5" />, large: true },
+                        { label: 'Bữa đã ăn', value: formatNumber(kpi.totalEaten), color: 'state-success', icon: <UtensilsIcon className="w-5 h-5" /> },
+                        { label: 'Bữa bỏ lỡ', value: formatNumber(kpi.totalSkipped), color: 'state-danger', icon: <XIcon className="w-5 h-5" /> },
+                        { label: 'Tổng tiền', value: formatCurrency(kpi.totalCost), color: 'state-info', icon: <CreditCardIcon className="w-5 h-5" />, large: true },
                     ].map((item, idx) => (
-                        <div key={idx} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+                        <div key={idx} className="bg-white rounded-2xl p-4 border border-vtborder shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
                             <div className={cn(
                                 "w-10 h-10 rounded-xl flex items-center justify-center shrink-0",
-                                item.color === 'emerald' ? "bg-emerald-50 text-emerald-600" : item.color === 'rose' ? "bg-rose-50 text-rose-600" : "bg-blue-50 text-blue-600"
+                                item.color === 'state-success' ? "bg-state-success-soft text-state-success" :
+                                    item.color === 'state-danger' ? "bg-brand-soft text-brand" :
+                                        item.color === 'state-info' ? "bg-state-info-soft text-state-info" : "bg-brand-soft text-brand"
                             )}>
                                 {item.icon}
                             </div>
@@ -435,9 +443,11 @@ export default function DashboardPage() {
                                 <span className={cn(
                                     "font-black tracking-tight",
                                     item.large ? "text-xl" : "text-2xl",
-                                    item.color === 'emerald' ? "text-emerald-600" : item.color === 'rose' ? "text-rose-600" : "text-blue-600"
+                                    item.color === 'state-success' ? "text-state-success" :
+                                        item.color === 'state-danger' ? "text-brand" :
+                                            item.color === 'state-info' ? "text-state-info" : "text-brand"
                                 )}>{item.value}{item.large && <span className="text-xs ml-0.5">đ</span>}</span>
-                                <span className="text-sm font-bold text-slate-500">{item.label}</span>
+                                <span className="text-sm font-bold text-vttext-muted">{item.label}</span>
                             </div>
                         </div>
                     ))}
@@ -445,12 +455,12 @@ export default function DashboardPage() {
 
                 {/* 3. Calendar Body */}
                 <div className={cn(
-                    "bg-white rounded-[40px] p-2 border border-slate-100 shadow-2xl shadow-slate-200/40 relative min-h-[400px]",
+                    "bg-white rounded-[40px] p-2 border border-vtborder shadow-2xl shadow-slate-200/40 relative min-h-[400px]",
                     isLoading ? "opacity-50" : ""
                 )}>
                     {isLoading && (
                         <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/20 backdrop-blur-[2px] rounded-[40px]">
-                            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                            <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin" />
                         </div>
                     )}
                     <div className="grid grid-cols-7 gap-1 mb-2 px-4 pt-6 pb-4 border-b border-slate-50">

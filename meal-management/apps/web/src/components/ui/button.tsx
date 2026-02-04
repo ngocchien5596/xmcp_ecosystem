@@ -4,16 +4,16 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils/cn';
 
 const buttonVariants = cva(
-    'inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:scale-[0.98]',
+    'inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:scale-[0.98]',
     {
         variants: {
             variant: {
-                default: 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm hover:shadow-md shadow-blue-500/20',
-                destructive: 'bg-red-600 text-white hover:bg-red-700 shadow-sm hover:shadow-md shadow-red-500/20',
-                outline: 'border-2 border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900',
-                secondary: 'bg-slate-100 text-slate-900 hover:bg-slate-200',
-                ghost: 'hover:bg-slate-100 text-slate-700 hover:text-slate-900',
-                link: 'text-blue-600 underline-offset-4 hover:underline',
+                default: 'bg-brand text-white hover:bg-brand-hover shadow-sm hover:shadow-md shadow-brand/20',
+                destructive: 'bg-state-danger text-white hover:bg-brand-hover shadow-sm hover:shadow-md shadow-brand/20',
+                outline: 'border-2 border-vtborder bg-white text-vttext-secondary hover:bg-surface-2 hover:text-vttext-primary',
+                secondary: 'bg-surface-2 text-vttext-primary hover:bg-vtborder',
+                ghost: 'hover:bg-brand-soft text-vttext-secondary hover:text-brand',
+                link: 'text-brand underline-offset-4 hover:underline',
             },
             size: {
                 default: 'h-10 px-4 py-2',

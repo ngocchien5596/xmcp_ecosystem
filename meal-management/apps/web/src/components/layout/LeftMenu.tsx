@@ -123,10 +123,10 @@ export function LeftMenu({ onScanClick, userRole }: { onScanClick?: () => void; 
                         <div className={cn(
                             'w-full flex items-center gap-3 px-4 py-2.5 rounded-lg cursor-pointer transition-colors duration-150',
                             active
-                                ? 'bg-blue-50 text-blue-600'
-                                : 'text-gray-900 hover:bg-gray-50'
+                                ? 'bg-brand-soft text-brand'
+                                : 'text-vttext-primary hover:bg-surface-2'
                         )}>
-                            <Icon className={cn('w-[18px] h-[18px]', active ? 'stroke-blue-600' : 'stroke-gray-900')} />
+                            <Icon className={cn('w-[18px] h-[18px]', active ? 'stroke-brand' : 'stroke-vttext-primary')} />
                             <span className="text-[15px] font-medium">{item.label}</span>
                         </div>
                     );

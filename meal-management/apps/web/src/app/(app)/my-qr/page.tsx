@@ -118,7 +118,7 @@ export default function MyQrContent() {
                 {/* 1. Header */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
                     <div className="flex items-center gap-4 w-full md:w-auto">
-                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                        <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand/20">
                             <QrIcon className="w-6 h-6 text-white" />
                         </div>
                         <div>
@@ -137,7 +137,7 @@ export default function MyQrContent() {
                         </button>
                         <button
                             onClick={handleRegenerate}
-                            className="h-10 px-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95"
+                            className="h-10 px-4 flex items-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-brand/20 active:scale-95"
                         >
                             <RefreshIcon className="w-4 h-4" />
                             Làm mới

@@ -141,10 +141,10 @@ function CreateMealForm({ onSuccess }: { onSuccess: () => void }) {
                     <button
                         type="button"
                         onClick={() => (document.getElementById('createMealDate') as HTMLInputElement)?.showPicker()}
-                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 flex items-center justify-between shadow-sm hover:border-blue-200 transition-all"
+                        className="w-full h-11 px-4 bg-white border border-vtborder rounded-xl text-sm font-bold text-vttext-primary flex items-center justify-between shadow-sm hover:border-brand transition-all"
                     >
                         <span id="createMealDateDisplay">{new Date().toISOString().split('T')[0].split('-').reverse().join('/')}</span>
-                        <CalendarIcon className="w-4 h-4 text-slate-400" />
+                        <CalendarIcon className="w-4 h-4 text-vttext-muted" />
                     </button>
                 </div>
             </div>
@@ -166,7 +166,7 @@ function CreateMealForm({ onSuccess }: { onSuccess: () => void }) {
             <Button
                 type="submit"
                 size="lg"
-                className="w-full shadow-xl shadow-blue-200"
+                className="w-full shadow-xl shadow-brand/20"
                 disabled={createMutation.isPending}
             >
                 {createMutation.isPending ? 'ĐANG TẠO...' : 'TẠO BỮA ĂN MỚI'}
@@ -211,9 +211,14 @@ export default function MealManagementPage() {
 
             {/* 1. Header (Standardized) */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Quản lý bữa ăn</h1>
-                    <p className="text-[15px] text-gray-500">Danh sách các bữa ăn và thực đơn của xưởng</p>
+                <div className="flex items-center gap-4 mb-10">
+                    <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand/20">
+                        <FoodTrayIcon className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                        <h1 className="text-2xl font-black text-vttext-primary leading-none">Quản lý bữa ăn</h1>
+                        <p className="text-sm text-vttext-muted mt-1.5 font-medium">Danh sách và trạng thái các bữa ăn đã được đăng ký</p>
+                    </div>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -229,11 +234,11 @@ export default function MealManagementPage() {
                         />
                         <button
                             onClick={() => dateInputRef.current?.showPicker()}
-                            className="h-10 px-4 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 flex items-center gap-2 hover:bg-gray-50 transition-all shadow-sm"
+                            className="h-10 px-4 bg-white border border-vtborder rounded-lg text-sm font-medium text-vttext-secondary flex items-center gap-2 hover:bg-surface-2 transition-all shadow-sm"
                         >
-                            <CalendarIcon className="w-4 h-4 text-gray-500" />
+                            <CalendarIcon className="w-4 h-4 text-vttext-muted" />
                             {dateFilter ? format(new Date(dateFilter), 'dd/MM/yyyy') : 'Chọn ngày'}
-                            <ChevronDown className="w-3 h-3 text-gray-400" />
+                            <ChevronDown className="w-3 h-3 text-vttext-muted" />
                         </button>
                     </div>
 
@@ -261,21 +266,21 @@ export default function MealManagementPage() {
                 <div className="p-4 border-b border-gray-100 flex flex-col md:flex-row gap-4 items-center justify-between bg-white rounded-t-xl">
                     <div className="relative flex-1 max-w-md">
                         <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                            <SearchIcon className="w-4 h-4 text-gray-400" />
+                            <SearchIcon className="w-4 h-4 text-vttext-muted" />
                         </div>
                         <input
                             type="text"
                             placeholder="Tìm kiếm..."
-                            className="w-full h-10 pl-10 pr-4 bg-white border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                            className="w-full h-10 pl-10 pr-4 bg-white border border-vtborder rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-brand transition-all"
                         />
                     </div>
 
                     <div className="flex items-center gap-4">
-                        <div className="text-sm font-medium text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100 hidden sm:block">
-                            Tổng số: <span className="text-blue-600 font-bold">{meals.length}</span> bữa ăn
+                        <div className="text-sm font-medium text-vttext-muted bg-surface-2 px-3 py-1.5 rounded-lg border border-vtborder hidden sm:block">
+                            Tổng số: <span className="text-brand font-bold">{meals.length}</span> bữa ăn
                         </div>
                         <div className="relative">
-                            <select className="h-10 pl-3 pr-8 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none min-w-[150px]">
+                            <select className="h-10 pl-3 pr-8 bg-white border border-vtborder rounded-lg text-sm font-medium text-vttext-secondary focus:outline-none focus:ring-2 focus:ring-focus focus:border-brand appearance-none min-w-[150px]">
                                 <option>Tất cả trạng thái</option>
                                 <option>Đang diễn ra</option>
                                 <option>Nháp</option>
@@ -303,8 +308,8 @@ export default function MealManagementPage() {
                         <tbody className="divide-y divide-gray-100">
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan={5} className="py-12 text-center text-gray-500">
-                                        <div className="inline-block w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mb-2"></div>
+                                    <td colSpan={5} className="py-12 text-center text-vttext-muted">
+                                        <div className="inline-block w-6 h-6 border-2 border-brand border-t-transparent rounded-full animate-spin mb-2"></div>
                                         <p className="text-sm">Đang tải dữ liệu...</p>
                                     </td>
                                 </tr>
@@ -330,7 +335,7 @@ export default function MealManagementPage() {
                                         <td className="py-4 px-6">
                                             <span className={cn(
                                                 "text-sm font-medium",
-                                                meal.mealType === 'LUNCH' ? "text-blue-600" : "text-amber-600"
+                                                meal.mealType === 'LUNCH' ? "text-brand" : "text-amber-600"
                                             )}>
                                                 {meal.mealType === 'LUNCH' ? 'Bữa trưa' : 'Bữa tối'}
                                             </span>
@@ -347,7 +352,7 @@ export default function MealManagementPage() {
                                             <div className="flex items-center justify-end gap-2">
                                                 <Link
                                                     href={`/meals/${meal.id}`}
-                                                    className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100"
+                                                    className="w-10 h-10 flex items-center justify-center rounded-lg text-vttext-muted hover:text-brand hover:bg-brand-soft transition-all border border-transparent hover:border-brand-soft"
                                                     title="Xem chi tiết"
                                                 >
                                                     <EyeIcon className="w-5 h-5" />

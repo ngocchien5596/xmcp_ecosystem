@@ -147,18 +147,19 @@ export function SelfScanModal({ isOpen, onClose }: SelfScanModalProps) {
             )}>
                 <div
                     id="self-scan-reader"
-                    className="w-full aspect-square max-w-[300px] overflow-hidden rounded-2xl border-4 border-blue-600 bg-slate-900 shadow-2xl"
-                />
-
+                    className="w-full aspect-square max-w-[300px] overflow-hidden rounded-2xl border-4 border-brand bg-slate-900 shadow-2xl"
+                >
+                    <div id="self-reader" className="w-full h-full" />
+                </div>
                 <div className="mt-8 text-center space-y-2">
                     <p className="text-sm font-bold text-slate-700">Vui lòng quét mã QR tại nhà ăn</p>
                     <p className="text-xs text-slate-400">Giữ camera ổn định trước mã QR để điểm danh</p>
                 </div>
 
                 {selfScanMutation.isPending && (
-                    <div className="mt-6 flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-full animate-pulse border border-blue-100">
-                        <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" />
-                        <span className="text-xs font-bold uppercase tracking-widest">Đang xác thực...</span>
+                    <div className="mt-6 flex items-center gap-2 px-4 py-2 bg-brand-soft text-brand rounded-full animate-pulse border border-brand-soft2">
+                        <div className="w-2 h-2 bg-brand rounded-full animate-bounce" />
+                        <span className="text-[11px] font-black uppercase tracking-widest">Đang chờ quét...</span>
                     </div>
                 )}
             </div>
@@ -176,10 +177,8 @@ export function SelfScanModal({ isOpen, onClose }: SelfScanModalProps) {
                         <div className="space-y-4">
                             <div className="text-center">
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Nhân viên</p>
-                                <p className="text-lg font-black text-slate-900 leading-tight">
-                                    {successData.employee?.fullName || 'N/A'}
-                                </p>
-                                <p className="text-xs font-bold text-blue-600 mt-0.5">MSNV: {successData.employee?.employeeCode || '---'}</p>
+                                <h4 className="text-sm font-black text-vttext-primary line-clamp-1">{successData.employee?.fullName || 'Nhân viên'}</h4>
+                                <p className="text-xs font-bold text-brand mt-0.5">MSNV: {successData.employee?.employeeCode || '---'}</p>
                             </div>
 
                             <div className="w-full h-px bg-slate-200" />

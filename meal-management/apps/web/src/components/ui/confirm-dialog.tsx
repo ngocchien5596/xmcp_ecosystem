@@ -43,7 +43,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                     )}>
                         <div className={cn(
                             "w-14 h-14 rounded-full flex items-center justify-center mb-4 transition-transform duration-500 hover:scale-110",
-                            type === 'danger' ? "bg-red-100 text-red-600" : "bg-blue-100 text-blue-600"
+                            type === 'danger' ? "bg-red-100 text-red-600" : "bg-brand-soft text-brand"
                         )}>
                             {type === 'danger' ? (
                                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -85,10 +85,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                                 "flex-1 h-12 rounded-xl text-[15px] font-bold transition-all shadow-md active:scale-[0.98]",
                                 type === 'danger'
                                     ? "bg-red-600 hover:bg-red-700 shadow-red-200"
-                                    : "bg-blue-600 hover:bg-blue-700 shadow-blue-200"
+                                    : "bg-brand hover:bg-brand-hover shadow-brand/20"
                             )}
                         >
-                            {confirmText}
+                            {isLoading ? 'Đang xử lý...' : confirmText}
                         </Button>
                     </div>
                 </Dialog.Content>

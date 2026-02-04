@@ -43,7 +43,7 @@ export default function DisplayBoardPage({ params }: { params: { id: string } })
     if (isLoading && !meal) {
         return (
             <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-                <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-12 h-12 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
             </div>
         );
     }
@@ -74,7 +74,7 @@ export default function DisplayBoardPage({ params }: { params: { id: string } })
                     </div>
                 </div>
                 <div className="text-right">
-                    <p className="text-6xl font-black tracking-tighter tabular-nums text-blue-400">
+                    <p className="text-6xl font-black tracking-tighter tabular-nums text-brand">
                         {format(currentTime, 'HH:mm:ss')}
                     </p>
                     <p className="text-xl text-slate-500 font-bold uppercase tracking-widest mt-1">Hệ thống quản lý suất ăn</p>
@@ -151,7 +151,7 @@ export default function DisplayBoardPage({ params }: { params: { id: string } })
                 {/* Right Column: Stats & Feed */}
                 <div className="col-span-12 xl:col-span-4 flex flex-col gap-8">
                     {/* Stats Circle */}
-                    <div className="bg-blue-600 rounded-3xl p-10 flex flex-col items-center justify-center text-center shadow-2xl shadow-blue-500/20 relative overflow-hidden group">
+                    <div className="bg-brand rounded-3xl p-10 flex flex-col items-center justify-center text-center shadow-2xl shadow-brand/20 relative overflow-hidden group">
                         {/* Background Decoration */}
                         <div className="absolute -top-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-1000"></div>
 
@@ -209,15 +209,15 @@ export default function DisplayBoardPage({ params }: { params: { id: string } })
                                 <div
                                     key={checkin.id}
                                     className={cn(
-                                        "bg-gradient-to-r from-white/5 to-transparent p-6 rounded-2xl border-l-4 border-blue-500 animate-in fade-in slide-in-from-right duration-500",
-                                        idx === 0 ? "scale-105 border-l-8 border-emerald-500 bg-white/10" : "opacity-60"
+                                        "bg-gradient-to-r from-white/5 to-transparent p-6 rounded-2xl border-l-4 border-brand animate-in fade-in slide-in-from-right duration-500",
+                                        idx === 0 ? "scale-105 border-l-8 border-state-success bg-white/10" : "opacity-60"
                                     )}
                                 >
                                     <div className="flex items-center justify-between">
                                         <p className="text-3xl font-black tracking-tight truncate max-w-[200px]">
                                             {(checkin.employee?.fullName || checkin.guest?.fullName)?.toUpperCase()}
                                         </p>
-                                        <span className="text-xl font-black text-blue-400 tabular-nums">
+                                        <span className="text-xl font-black text-brand tabular-nums">
                                             {format(new Date(checkin.checkinTime), 'HH:mm:ss')}
                                         </span>
                                     </div>

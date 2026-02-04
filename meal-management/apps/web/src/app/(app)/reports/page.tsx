@@ -39,20 +39,20 @@ const StatCard = ({
     value: string | number,
     subValue?: string,
     icon: any,
-    color: 'blue' | 'emerald' | 'rose' | 'orange'
+    color: 'brand' | 'emerald' | 'rose' | 'amber'
 }) => {
-    const colorStyles = {
-        blue: "bg-blue-50 text-blue-600",
+    const colorConfigs = {
         emerald: "bg-emerald-50 text-emerald-600",
         rose: "bg-rose-50 text-rose-600",
-        orange: "bg-orange-50 text-orange-600",
+        brand: "bg-brand-soft text-brand",
+        amber: "bg-amber-50 text-amber-600",
     };
 
     return (
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
             <div className={cn(
                 "w-12 h-12 rounded-xl flex items-center justify-center shrink-0",
-                colorStyles[color]
+                colorConfigs[color]
             )}>
                 <Icon className="w-6 h-6" />
             </div>
@@ -63,7 +63,7 @@ const StatCard = ({
                         "text-2xl font-black tracking-tight",
                         color === 'rose' ? "text-rose-600" :
                             color === 'emerald' ? "text-emerald-600" :
-                                color === 'orange' ? "text-orange-600" : "text-slate-900"
+                                color === 'amber' ? "text-amber-600" : "text-slate-900"
                     )}>
                         {value}
                     </h3>
@@ -141,7 +141,7 @@ export default function ReportPage() {
                 {/* 1. Header & Actions */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
                     <div className="flex items-center gap-4 w-full md:w-auto">
-                        <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-xl shadow-indigo-200">
+                        <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand-200">
                             <FileText className="w-6 h-6 text-white" />
                         </div>
                         <div>
@@ -159,7 +159,7 @@ export default function ReportPage() {
                                 <div className="relative">
                                     <button
                                         onClick={() => startInputRef.current?.showPicker()}
-                                        className="hover:text-blue-600 transition-colors"
+                                        className="hover:text-brand transition-colors"
                                     >
                                         {dateRange.start.split('-').reverse().join('/')}
                                     </button>
@@ -175,7 +175,7 @@ export default function ReportPage() {
                                 <div className="relative">
                                     <button
                                         onClick={() => endInputRef.current?.showPicker()}
-                                        className="hover:text-blue-600 transition-colors"
+                                        className="hover:text-brand transition-colors"
                                     >
                                         {dateRange.end.split('-').reverse().join('/')}
                                     </button>
@@ -195,7 +195,7 @@ export default function ReportPage() {
                         <button
                             onClick={handleExport}
                             disabled={isExporting}
-                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95 disabled:opacity-50"
+                            className="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-dark text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-brand-200 active:scale-95 disabled:opacity-50"
                         >
                             {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <DownloadIcon className="w-4 h-4" />}
                             Xuất Excel
@@ -209,7 +209,7 @@ export default function ReportPage() {
                         label="Tổng suất ăn"
                         value={isLoading ? '...' : summary.totalMeals}
                         icon={Utensils}
-                        color="blue"
+                        color="brand"
                     />
                     <StatCard
                         label="Bữa bỏ lỡ"
@@ -222,7 +222,7 @@ export default function ReportPage() {
                         label="Trung bình/Ngày"
                         value={isLoading ? '...' : summary.avgPerDay}
                         icon={TrendingUp}
-                        color="orange"
+                        color="amber"
                     />
                     <StatCard
                         label="Tổng chi phí"
@@ -247,7 +247,7 @@ export default function ReportPage() {
                                 placeholder="Tìm kiếm nhân viên..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="block w-full h-10 pl-10 pr-3 border border-slate-200 rounded-xl bg-slate-50/50 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                                className="block w-full h-10 pl-10 pr-3 border border-slate-200 rounded-xl bg-slate-50/50 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all"
                             />
                         </div>
 
@@ -259,7 +259,7 @@ export default function ReportPage() {
                                 <select
                                     value={selectedDept}
                                     onChange={(e) => setSelectedDept(e.target.value)}
-                                    className="block w-full h-10 pl-10 pr-10 border border-slate-200 rounded-xl bg-white text-sm font-bold text-slate-600 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer"
+                                    className="block w-full h-10 pl-10 pr-10 border border-slate-200 rounded-xl bg-white text-sm font-bold text-slate-600 appearance-none focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all cursor-pointer"
                                 >
                                     <option value="">Tất cả phòng ban</option>
                                     {(departments as any)?.map((dept: any) => (
@@ -282,7 +282,7 @@ export default function ReportPage() {
                     <div className="flex-1 w-full overflow-x-auto relative">
                         {isLoading && (
                             <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
-                                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+                                <Loader2 className="w-8 h-8 text-brand animate-spin" />
                             </div>
                         )}
 
@@ -331,7 +331,7 @@ export default function ReportPage() {
                                                     <span className="text-sm font-bold text-slate-900">{item.eaten}/{item.meals}</span>
                                                     <div className="w-16 h-1 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
                                                         <div
-                                                            className="h-full bg-blue-500 rounded-full"
+                                                            className="h-full bg-brand rounded-full"
                                                             style={{ width: `${item.meals > 0 ? (item.eaten / item.meals) * 100 : 0}%` }}
                                                         />
                                                     </div>
@@ -350,8 +350,8 @@ export default function ReportPage() {
                                                 <span className="text-sm font-bold text-emerald-600">{formatCurrency(item.total)} ₫</span>
                                             </td>
                                             <td className="py-4 px-6 text-right">
-                                                <button className="opacity-0 group-hover:opacity-100 p-2 hover:bg-slate-100 rounded-lg transition-all text-slate-400 hover:text-blue-600">
-                                                    <FileText className="w-4 h-4" />
+                                                <button className="opacity-0 group-hover:opacity-100 p-2 hover:bg-surface-2 rounded-lg transition-all text-vttext-muted hover:text-brand">
+                                                    <DownloadIcon className="w-4 h-4" />
                                                 </button>
                                             </td>
                                         </tr>

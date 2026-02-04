@@ -309,7 +309,7 @@ export default function MealDetailLayout({
                 <div className="flex items-center gap-3 w-full md:w-auto">
                     <Link
                         href="/meals"
-                        className="w-9 h-9 bg-white rounded-lg flex items-center justify-center border border-gray-300 text-gray-500 hover:text-blue-600 hover:border-blue-200 transition-all shadow-sm"
+                        className="w-9 h-9 bg-white rounded-lg flex items-center justify-center border border-vtborder text-vttext-muted hover:text-brand hover:border-brand-soft2 transition-all shadow-sm"
                     >
                         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                     </Link>
@@ -348,7 +348,7 @@ export default function MealDetailLayout({
                             <button
                                 onClick={() => setIsStartConfirmOpen(true)}
                                 disabled={startMutation.isPending}
-                                className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                                className="h-9 px-4 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
                             >
                                 {startMutation.isPending ? "Đang xử lý..." : <><PlayIcon className="w-3.5 h-3.5 fill-current" /> Bắt đầu phục vụ</>}
                             </button>
@@ -373,22 +373,22 @@ export default function MealDetailLayout({
                 {/* Left: Meal Metadata (or Edit Form) */}
                 <div className="flex items-center gap-8 w-full xl:w-auto">
                     {isEditing ? (
-                        <div className="flex items-center gap-4 bg-blue-50 p-2 rounded-lg border border-blue-100 animate-in fade-in slide-in-from-left-2 w-full">
+                        <div className="flex items-center gap-4 bg-brand-soft p-2 rounded-lg border border-brand-soft2 animate-in fade-in slide-in-from-left-2 w-full">
                             <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Ngày</label>
+                                <label className="text-[10px] font-bold text-brand uppercase tracking-wider">Ngày</label>
                                 <input
                                     type="date"
                                     value={editDate}
                                     onChange={(e) => setEditDate(e.target.value)}
-                                    className="h-8 px-2 rounded border border-blue-200 text-sm bg-white focus:outline-blue-500"
+                                    className="h-8 px-2 rounded border border-brand-soft2 text-sm bg-white focus:outline-brand"
                                 />
                             </div>
                             <div className="flex flex-col gap-1">
-                                <label className="text-[10px] font-bold text-blue-800 uppercase tracking-wider">Loại</label>
+                                <label className="text-[10px] font-bold text-brand uppercase tracking-wider">Loại</label>
                                 <select
                                     value={editType}
                                     onChange={(e) => setEditType(e.target.value as 'LUNCH' | 'DINNER')}
-                                    className="h-8 px-2 rounded border border-blue-200 text-sm bg-white focus:outline-blue-500"
+                                    className="h-8 px-2 rounded border border-brand-soft2 text-sm bg-white focus:outline-brand"
                                 >
                                     <option value="LUNCH">Bữa Trưa</option>
                                     <option value="DINNER">Bữa Tối</option>
@@ -398,13 +398,13 @@ export default function MealDetailLayout({
                                 <button
                                     onClick={handleSaveMeal}
                                     disabled={updateMeal.isPending}
-                                    className="h-8 px-3 bg-blue-600 text-white rounded text-xs font-bold hover:bg-blue-700 disabled:opacity-50"
+                                    className="h-8 px-3 bg-brand text-white rounded text-xs font-bold hover:bg-brand-hover disabled:opacity-50"
                                 >
                                     Lưu
                                 </button>
                                 <button
                                     onClick={() => setIsEditing(false)}
-                                    className="h-8 px-3 bg-white border border-blue-200 text-blue-700 rounded text-xs font-bold hover:bg-blue-50"
+                                    className="h-8 px-3 bg-white border border-brand-soft2 text-brand rounded text-xs font-bold hover:bg-brand-soft"
                                 >
                                     Hủy
                                 </button>
@@ -424,12 +424,12 @@ export default function MealDetailLayout({
                             )}
 
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center">
+                                <div className="w-10 h-10 bg-brand-soft text-brand rounded-lg flex items-center justify-center">
                                     <CalendarIcon className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Thời gian</p>
-                                    <p className="text-base font-bold text-gray-900">{format(new Date(meal.mealDate), 'dd/MM/yyyy')}</p>
+                                    <p className="text-[10px] font-bold text-vttext-muted uppercase tracking-wider mb-0.5">Thời gian</p>
+                                    <p className="text-base font-bold text-vttext-primary">{format(new Date(meal.mealDate), 'dd/MM/yyyy')}</p>
                                 </div>
                             </div>
 
@@ -454,14 +454,14 @@ export default function MealDetailLayout({
                         {/* Manual Checkin Compact */}
                         <div className="flex items-center gap-2 w-full md:w-auto">
                             <input
-                                className="h-9 border border-gray-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-32 placeholder:text-gray-400"
+                                className="h-9 border border-vtborder rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-focus w-full md:w-32 placeholder:text-vttext-muted"
                                 placeholder="Mã NV"
                                 value={manualCode}
                                 onChange={(e) => setManualCode(e.target.value)}
                             />
                             <input
                                 type="password"
-                                className="h-9 border border-gray-300 rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full md:w-32 placeholder:text-gray-400"
+                                className="h-9 border border-vtborder rounded-lg px-3 text-sm focus:outline-none focus:ring-2 focus:ring-focus w-full md:w-32 placeholder:text-vttext-muted"
                                 placeholder="Mã bí mật"
                                 value={manualSecret}
                                 onChange={(e) => setManualSecret(e.target.value)}
@@ -469,7 +469,7 @@ export default function MealDetailLayout({
                             <button
                                 onClick={handleManualCheckin}
                                 disabled={manualCheckin.isPending}
-                                className="h-9 px-3 bg-blue-600 text-white hover:bg-blue-700 font-medium rounded-lg text-sm transition-all shadow-sm disabled:opacity-50"
+                                className="h-9 px-3 bg-brand text-white hover:bg-brand-hover font-medium rounded-lg text-sm transition-all shadow-sm disabled:opacity-50"
                             >
                                 {manualCheckin.isPending ? "..." : "Check"}
                             </button>
@@ -511,7 +511,7 @@ export default function MealDetailLayout({
                                     href={tab.href}
                                     className={cn(
                                         "group relative pb-4 flex items-center gap-2 transition-all",
-                                        active ? "text-blue-600" : "text-gray-500 hover:text-gray-700"
+                                        active ? "text-brand" : "text-vttext-muted hover:text-vttext-primary"
                                     )}
                                 >
                                     <Icon className={cn("w-4 h-4 transition-transform", active ? "stroke-[2.5]" : "")} />
@@ -521,13 +521,13 @@ export default function MealDetailLayout({
                                     {tab.badge > 0 && (
                                         <span className={cn(
                                             "text-[10px] font-bold px-1.5 py-0.5 rounded-md leading-none",
-                                            active ? "bg-blue-50 text-blue-600" : "bg-gray-100 text-gray-500"
+                                            active ? "bg-brand-soft text-brand" : "bg-surface-2 text-vttext-muted"
                                         )}>
                                             {tab.badge}
                                         </span>
                                     )}
                                     {active && (
-                                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />
+                                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand rounded-t-full" />
                                     )}
                                 </Link>
                             );
@@ -551,7 +551,7 @@ export default function MealDetailLayout({
                         {mealQrUrl ? (
                             <img src={mealQrUrl} alt="Meal QR" className="w-full h-full object-contain" />
                         ) : (
-                            <div className="w-8 h-8 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin"></div>
+                            <div className="w-8 h-8 border-4 border-brand/10 border-t-brand rounded-full animate-spin"></div>
                         )}
                     </div>
                     <div className="text-center">

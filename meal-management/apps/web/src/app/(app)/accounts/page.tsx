@@ -80,8 +80,8 @@ export default function AccountManagementContent() {
     if (isLoadingAccounts) {
         return (
             <div className="w-full min-h-[400px] flex flex-col items-center justify-center gap-3">
-                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-                <p className="text-sm font-bold text-slate-400">Đang tải danh sách tài khoản...</p>
+                <Loader2 className="w-8 h-8 text-brand animate-spin" />
+                <p className="text-sm font-bold text-vttext-muted">Đang tải danh sách tài khoản...</p>
             </div>
         );
     }
@@ -93,12 +93,12 @@ export default function AccountManagementContent() {
                 {/* 1. Header & Actions */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
                     <div className="flex items-center gap-4 w-full md:w-auto">
-                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-blue-200">
+                        <div className="w-12 h-12 bg-brand rounded-2xl flex items-center justify-center shadow-xl shadow-brand/20">
                             <Users className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-slate-900 leading-none">Quản lý tài khoản</h1>
-                            <p className="text-sm text-slate-500 mt-1.5 font-medium">Danh sách nhân viên và quyền truy cập hệ thống</p>
+                            <h1 className="text-2xl font-black text-vttext-primary leading-none">Quản lý tài khoản</h1>
+                            <p className="text-sm text-vttext-muted mt-1.5 font-medium">Danh sách nhân viên và quyền truy cập hệ thống</p>
                         </div>
                     </div>
 
@@ -106,14 +106,14 @@ export default function AccountManagementContent() {
                         <div className="flex items-center gap-3 w-full md:w-auto">
                             <Link
                                 href="/accounts/import"
-                                className="h-10 px-4 flex items-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm active:scale-95"
+                                className="h-10 px-4 flex items-center gap-2 bg-white border border-vtborder rounded-xl text-sm font-bold text-vttext-secondary hover:bg-surface-2 hover:text-vttext-primary transition-all shadow-sm active:scale-95"
                             >
                                 <FileUp className="w-4 h-4" />
                                 Nhập Excel
                             </Link>
                             <Link
                                 href="/accounts/create"
-                                className="h-10 px-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95"
+                                className="h-10 px-4 flex items-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-brand/20 active:scale-95"
                             >
                                 <Plus className="w-4 h-4" />
                                 Thêm mới
@@ -123,11 +123,11 @@ export default function AccountManagementContent() {
                 </div>
 
 
-                <div className="bg-white rounded-[24px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden">
+                <div className="bg-white rounded-[24px] border border-vtborder shadow-xl shadow-slate-200/50 overflow-hidden">
                     {/* Integrated Toolbar */}
-                    <div className="p-4 border-b border-slate-50 flex flex-col lg:flex-row gap-4 items-center justify-between bg-white">
+                    <div className="p-4 border-b border-surface-2 flex flex-col lg:flex-row gap-4 items-center justify-between bg-white">
                         <div className="relative flex-1 w-full lg:max-w-md">
-                            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-vttext-muted">
                                 <Search className="w-4 h-4" />
                             </div>
                             <input
@@ -135,47 +135,47 @@ export default function AccountManagementContent() {
                                 placeholder="Tìm tên hoặc MNV..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full h-10 pl-10 pr-4 bg-slate-50/50 border border-slate-100 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/30 transition-all"
+                                className="w-full h-10 pl-10 pr-4 bg-surface-2 border border-vtborder rounded-xl text-sm font-medium text-vttext-primary focus:outline-none focus:ring-2 focus:ring-focus focus:border-brand transition-all"
                             />
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                             <div className="relative min-w-[160px] flex-1 lg:flex-none">
-                                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-vttext-muted">
                                     <Building2 className="w-4 h-4" />
                                 </div>
                                 <select
                                     value={filterDept}
                                     onChange={(e) => setFilterDept(e.target.value)}
-                                    className="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/30 appearance-none cursor-pointer transition-all"
+                                    className="w-full h-10 pl-9 pr-8 bg-white border border-vtborder rounded-xl text-sm font-bold text-vttext-secondary focus:outline-none focus:ring-2 focus:ring-focus focus:border-brand appearance-none cursor-pointer transition-all"
                                 >
                                     <option value="all">Phòng ban</option>
                                     {departments?.map((dept) => (
                                         <option key={dept.id} value={dept.name}>{dept.name}</option>
                                     ))}
                                 </select>
-                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-vttext-muted pointer-events-none" />
                             </div>
 
                             <div className="relative min-w-[140px] flex-1 lg:flex-none">
-                                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                                <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-vttext-muted">
                                     <ShieldCheck className="w-4 h-4" />
                                 </div>
                                 <select
                                     value={filterStatus}
                                     onChange={(e) => setFilterStatus(e.target.value)}
-                                    className="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500/30 appearance-none cursor-pointer transition-all"
+                                    className="w-full h-10 pl-9 pr-8 bg-white border border-vtborder rounded-xl text-sm font-bold text-vttext-secondary focus:outline-none focus:ring-2 focus:ring-focus focus:border-brand appearance-none cursor-pointer transition-all"
                                 >
                                     <option value="all">Trạng thái</option>
                                     <option value="active">Hoạt động</option>
                                     <option value="inactive">Ngưng</option>
                                 </select>
-                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+                                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-vttext-muted pointer-events-none" />
                             </div>
 
-                            <div className="h-10 px-4 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-2.5 shrink-0 hidden sm:flex">
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tổng cộng</span>
-                                <span className="text-sm font-black text-blue-600">{filteredAccounts.length}</span>
+                            <div className="h-10 px-4 bg-surface-2 border border-vtborder rounded-xl flex items-center gap-2.5 shrink-0 hidden sm:flex">
+                                <span className="text-[10px] font-black text-vttext-muted uppercase tracking-widest">Tổng cộng</span>
+                                <span className="text-sm font-black text-brand">{filteredAccounts.length}</span>
                             </div>
                         </div>
                     </div>
@@ -202,13 +202,13 @@ export default function AccountManagementContent() {
                                     </tr>
                                 ) : (
                                     filteredAccounts.map((account) => (
-                                        <tr key={account.id} className="group hover:bg-blue-50/50 transition-colors">
+                                        <tr key={account.id} className="group hover:bg-brand-soft/50 transition-colors">
                                             <td className="py-4 px-6">
-                                                <span className="text-sm font-bold font-mono text-slate-500 tracking-wider">
+                                                <span className="text-sm font-bold font-mono text-vttext-muted tracking-wider">
                                                     {account.employeeCode}
                                                 </span>
                                             </td>
-                                            <td className="py-4 px-6 text-sm font-medium text-slate-900 group-hover:text-blue-600 transition-colors">
+                                            <td className="py-4 px-6 text-sm font-medium text-vttext-primary group-hover:text-brand transition-colors">
                                                 {account.fullName}
                                             </td>
                                             <td className="py-4 px-6">
@@ -258,7 +258,7 @@ export default function AccountManagementContent() {
                                                     <div className="flex items-center justify-end gap-1 transition-all">
                                                         <Link
                                                             href={`/accounts/${account.id}/edit`}
-                                                            className="p-2 hover:bg-blue-50 rounded-xl text-slate-400 hover:text-blue-600 transition-colors"
+                                                            className="p-2 hover:bg-brand-soft rounded-xl text-vttext-muted hover:text-brand transition-colors"
                                                             title="Chỉnh sửa"
                                                         >
                                                             <Edit className="w-4 h-4" />

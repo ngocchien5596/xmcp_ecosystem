@@ -7,12 +7,12 @@ const badgeVariants = cva(
     {
         variants: {
             variant: {
-                default: 'bg-blue-100 text-blue-800',
-                secondary: 'bg-gray-100 text-gray-800',
-                success: 'bg-emerald-100 text-emerald-800',
-                warning: 'bg-amber-100 text-amber-800',
-                destructive: 'bg-red-100 text-red-800',
-                outline: 'border border-gray-300 text-gray-700 bg-white',
+                default: 'bg-brand-soft text-brand',
+                secondary: 'bg-surface-2 text-vttext-secondary',
+                success: 'bg-state-greenSoft text-state-success',
+                warning: 'bg-state-amberSoft text-state-warning',
+                destructive: 'bg-state-redSoft text-state-danger',
+                outline: 'border border-vtborder text-vttext-secondary bg-white',
             },
         },
         defaultVariants: {
