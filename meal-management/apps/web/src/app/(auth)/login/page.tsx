@@ -9,16 +9,25 @@ const bgUrl = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=19
 
 export default function LoginPage() {
     const router = useRouter();
-    const { login, isLoading, error } = useAuthStore();
+    const { login, isLoading, error, isAuthenticated, checkAuth, _hasHydrated } = useAuthStore();
     const [employeeCode, setEmployeeCode] = useState('');
     const [password, setPassword] = useState('');
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
         setMounted(true);
-    }, []);
+        if (_hasHydrated) {
+            checkAuth();
+        }
+    }, [_hasHydrated, checkAuth]);
 
-    if (!mounted) return null;
+    useEffect(() => {
+        if (mounted && _hasHydrated && isAuthenticated) {
+            router.replace('/dashboard');
+        }
+    }, [mounted, _hasHydrated, isAuthenticated, router]);
+
+    if (!mounted || !_hasHydrated || isAuthenticated) return null;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -32,32 +41,9 @@ export default function LoginPage() {
         <div className="min-h-screen flex flex-col bg-gray-50">
             {/* Header */}
             <header className="h-16 bg-white border-b border-gray-200 flex items-center px-6 shrink-0 z-20">
-                {/* Logo icon container */}
-                <div className="w-11 h-11 bg-black rounded flex items-center justify-center">
-                    <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <path
-                            d="M7 3C7 2.44772 6.55228 2 6 2C5.44772 2 5 2.44772 5 3V21C5 21.5523 5.44772 22 6 22C6.55228 22 7 21.5523 7 21V14H8C9.10457 14 10 13.1046 10 12V5C10 3.89543 9.10457 3 8 3H7Z"
-                            fill="white"
-                        />
-                        <path
-                            d="M19 3C19 2.44772 18.5523 2 18 2C17.4477 2 17 2.44772 17 3V21C17 21.5523 17.4477 22 18 22C18.5523 22 19 21.5523 19 21V14H20C21.1046 14 22 13.1046 22 12V5C22 3.89543 21.1046 3 20 3H19Z"
-                            fill="white"
-                        />
-                        <path
-                            d="M12 2C11.4477 2 11 2.44772 11 3V10C11 10.5523 11.4477 11 12 11C12.5523 11 13 10.5523 13 10V3C13 2.44772 12.5523 2 12 2Z"
-                            fill="white"
-                        />
-                        <path
-                            d="M12 13C11.4477 13 11 13.4477 11 14V21C11 21.5523 11.4477 22 12 22C12.5523 22 13 21.5523 13 21V14C13 13.4477 12.5523 13 12 13Z"
-                            fill="white"
-                        />
-                    </svg>
+                {/* Logo container */}
+                <div className="w-11 h-11 bg-white rounded flex items-center justify-center overflow-hidden border border-gray-100">
+                    <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover" />
                 </div>
 
                 {/* Title */}

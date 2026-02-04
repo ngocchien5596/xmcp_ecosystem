@@ -88,3 +88,35 @@ export const useDeletePosition = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['positions'] }),
     });
 };
+
+// --- Prices ---
+
+export const usePrices = () => {
+    return useQuery({
+        queryKey: ['prices'],
+        queryFn: systemApi.getPrices,
+    });
+};
+
+export const useCreatePrice = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: systemApi.createPrice,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['prices'] });
+            queryClient.invalidateQueries({ queryKey: ['system-config'] });
+        },
+    });
+};
+
+export const useUpdatePrice = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: { price?: number; startDate?: string } }) =>
+            systemApi.updatePrice(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['prices'] });
+            queryClient.invalidateQueries({ queryKey: ['system-config'] });
+        },
+    });
+};

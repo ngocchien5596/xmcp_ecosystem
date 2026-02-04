@@ -29,11 +29,12 @@ export const useUpdateMeal = () => {
     });
 };
 
-export const useMealDetail = (id: string) => {
+export const useMealDetail = (id: string, options?: any) => {
     return useQuery({
         queryKey: ['meal', id],
         queryFn: () => mealsApi.getMealDetail(id),
         enabled: !!id,
+        ...options
     });
 };
 

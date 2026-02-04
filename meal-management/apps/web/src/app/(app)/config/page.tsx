@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/features/auth/store';
 import toast from 'react-hot-toast';
 import {
     useSystemConfig,
@@ -12,10 +14,13 @@ import {
     useUpdateDepartment,
     useUpdatePosition,
     useDeleteDepartment,
-    useDeletePosition
+    useDeletePosition,
+    usePrices,
+    useCreatePrice,
+    useUpdatePrice
 } from '@/features/system';
 import { ConfirmDialog } from '@/components/ui';
-// --- Inline SVGs ---
+import { format, parseISO, addDays } from 'date-fns';
 
 const DollarIcon = () => (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600">
@@ -76,7 +81,7 @@ const EditIcon = () => (
 const TrashIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="3 6 5 6 21 6" />
-        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2-2v2" />
     </svg>
 );
 
@@ -88,40 +93,67 @@ const SaveIcon = () => (
     </svg>
 );
 
-// --- Component ---
+const CalendarIcon = ({ className }: { className?: string }) => (
+    <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+);
 
 export default function SystemConfigContent() {
+    const { user } = useAuthStore();
+    const router = useRouter();
+    const isSystemAdmin = user?.role === 'ADMIN_SYSTEM';
+
+    useEffect(() => {
+        if (user && !isSystemAdmin) {
+            router.replace('/dashboard');
+        }
+    }, [user, isSystemAdmin, router]);
+
     const { data: config, isLoading } = useSystemConfig();
     const updateConfig = useUpdateSystemConfig();
+    const { data: prices } = usePrices();
+    const createPrice = useCreatePrice();
+    const updatePrice = useUpdatePrice();
 
     const { data: departments } = useDepartments();
     const { data: positions } = usePositions();
 
     const createDept = useCreateDepartment();
     const deleteDept = useDeleteDepartment();
+    const updateDept = useUpdateDepartment();
 
     const createPos = useCreatePosition();
     const deletePos = useDeletePosition();
-    const updateDept = useUpdateDepartment();
     const updatePos = useUpdatePosition();
 
-    // Local state for inputs
-    const [price, setPrice] = useState<string>('');
-    const [cutOffHour, setCutOffHour] = useState<string>('');
+    // Config State
+    const [cutOffHour, setCutOffHour] = useState('');
     const [isSaving, setIsSaving] = useState(false);
 
     // Modal State
-    const [activeModal, setActiveModal] = useState<'dept' | 'pos' | null>(null);
+    const [activeModal, setActiveModal] = useState<'dept' | 'pos' | 'price' | null>(null);
     const [newItemName, setNewItemName] = useState('');
     const [editingId, setEditingId] = useState<string | null>(null);
+
+    // Price Wizard State
+    const [wizardStep, setWizardStep] = useState<'selection' | 'input'>('selection');
+    const [priceMode, setPriceMode] = useState<'tomorrow' | 'custom'>('tomorrow');
+
+    // Price Modal State
+    const [newPriceValue, setNewPriceValue] = useState('');
+    const [newPriceDate, setNewPriceDate] = useState('');
+    const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
+    const [isLatestPrice, setIsLatestPrice] = useState(false);
 
     // Confirm Dialog State
     const [confirmDelete, setConfirmDelete] = useState<{ type: 'dept' | 'pos', id: string } | null>(null);
 
-    // Sync local state when data loads
     useEffect(() => {
         if (config) {
-            setPrice(config['MEAL_PRICE'] || '0');
             setCutOffHour(config['CUT_OFF_HOUR'] || '16');
         }
     }, [config]);
@@ -167,6 +199,84 @@ export default function SystemConfigContent() {
         }
     };
 
+    const handleSelectPriceMode = (mode: 'tomorrow' | 'custom') => {
+        setPriceMode(mode);
+        if (mode === 'tomorrow') {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            setNewPriceDate(format(tomorrow, 'yyyy-MM-dd'));
+        } else {
+            setNewPriceDate(''); // Clear for custom selection
+        }
+        setWizardStep('input');
+    }
+
+    const handleSavePrice = async () => {
+        if (!newPriceValue || (!editingPriceId && !newPriceDate)) {
+            toast.error('Vui lòng nhập đầy đủ thông tin');
+            return;
+        }
+
+        try {
+            if (editingPriceId) {
+                // Update existing price
+                await updatePrice.mutateAsync({
+                    id: editingPriceId,
+                    data: {
+                        price: Number(newPriceValue),
+                        startDate: newPriceDate || undefined // Only send if set
+                    }
+                });
+                toast.success('Cập nhật giá thành công!');
+            } else {
+                // Create new price
+                await createPrice.mutateAsync({
+                    price: Number(newPriceValue),
+                    startDate: newPriceDate
+                });
+                toast.success('Thêm giá mới thành công!');
+            }
+
+            closePriceModal();
+        } catch (error: any) {
+            const msg = error?.response?.data?.error?.message || error?.message || 'Lỗi không xác định';
+            toast.error(`Thất bại: ${msg}`);
+        }
+    };
+
+    const openCreatePriceModal = () => {
+        setEditingPriceId(null);
+        setNewPriceValue('');
+
+        // Default to TOMORROW
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        setNewPriceDate(format(tomorrow, 'yyyy-MM-dd'));
+
+        setIsLatestPrice(true);
+        setWizardStep('selection'); // Start with selection
+        setPriceMode('tomorrow'); // Default mode
+        setActiveModal('price');
+    }
+
+    const openEditPriceModal = (price: any) => {
+        setEditingPriceId(price.id);
+        setNewPriceValue(price.price.toString());
+        // Standardize date for input (YYYY-MM-DD)
+        // Fix: Use parseISO to handle UTC dates correctly (e.g. 17:00 previous day)
+        const dateStr = format(parseISO(price.startDate), 'yyyy-MM-dd');
+        setNewPriceDate(dateStr);
+        setIsLatestPrice(!price.endDate); // If endDate is null, it's the latest
+        setActiveModal('price');
+    }
+
+    const closePriceModal = () => {
+        setActiveModal(null);
+        setEditingPriceId(null);
+        setNewPriceValue('');
+        setNewPriceDate('');
+    }
+
     const openCreateModal = (type: 'dept' | 'pos') => {
         setActiveModal(type);
         setEditingId(null);
@@ -201,63 +311,80 @@ export default function SystemConfigContent() {
         }
     };
 
-    if (isLoading) {
-        return <div className="p-8 text-center text-gray-500">Đang tải cấu hình...</div>;
-    }
+    if (isLoading) return <div className="p-8 text-center text-gray-500">Đang tải cấu hình...</div>;
 
     return (
         <div className="w-full min-h-screen bg-[#f8fafc] px-7 py-6">
-
-            {/* 2) PAGE TITLE BLOCK */}
             <div className="mb-6">
                 <h1 className="text-2xl font-bold text-gray-900 mb-1">Cấu hình hệ thống</h1>
                 <p className="text-[15px] text-gray-500">Quản lý các thiết lập chung cho toàn hệ thống suất ăn</p>
             </div>
 
-            {/* 3) TOP ROW: TWO CONFIG CARDS */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7 mb-7">
-
-                {/* CARD A: Tiền ăn 1 bữa */}
+                {/* PRICE HISTORY CARD */}
                 <div className="bg-white rounded-xl border border-[#eef2f7] shadow-sm p-5 relative flex flex-col h-full">
-                    <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center">
-                            <DollarIcon />
-                        </div>
-                        <h2 className="text-lg font-bold text-gray-900">Tiền ăn 1 bữa</h2>
-                    </div>
-
-                    <p className="text-[15px] text-gray-500 mb-5 leading-relaxed">
-                        Thiết lập đơn giá cho mỗi suất ăn. Giá này sẽ được áp dụng cho tất cả các bữa ăn đăng ký mới.
-                    </p>
-
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Đơn giá (VND)</label>
-                        <div className="relative">
-                            <input
-                                type="text"
-                                value={price}
-                                onChange={(e) => setPrice(e.target.value)}
-                                className="w-full h-11 pl-4 pr-12 bg-white border border-gray-300 rounded-lg text-gray-900 text-[15px] focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all font-medium"
-                            />
-                            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 text-sm">
-                                VND
+                    <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center">
+                                <DollarIcon />
                             </div>
+                            <h2 className="text-lg font-bold text-gray-900">Lịch sử giá ăn</h2>
                         </div>
+                        <button
+                            onClick={openCreatePriceModal}
+                            className="text-sm text-blue-600 font-medium hover:underline"
+                        >
+                            + Cập nhật giá
+                        </button>
                     </div>
 
-                    <div className="mt-auto flex justify-end">
-                        <button
-                            onClick={() => handleSaveConfig('MEAL_PRICE', price)}
-                            disabled={isSaving}
-                            className="px-4 py-2 bg-[#2563eb] hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
-                        >
-                            <SaveIcon />
-                            Lưu thay đổi
-                        </button>
+                    <div className="flex-1 overflow-auto max-h-[250px] pr-2">
+                        <table className="w-full text-left text-sm">
+                            <thead className="sticky top-0 bg-white">
+                                <tr className="border-b border-gray-100 text-gray-500">
+                                    <th className="py-2">Giá (VNĐ)</th>
+                                    <th className="py-2">Bắt đầu</th>
+                                    <th className="py-2">Kết thúc</th>
+                                    <th className="py-2">Trạng thái</th>
+                                    <th className="py-2 text-right">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {prices?.map((p: any) => {
+                                    const isActive = !p.endDate || new Date(p.endDate) >= new Date();
+                                    return (
+                                        <tr key={p.id} className="border-b border-gray-50 last:border-0 group">
+                                            <td className="py-3 font-medium text-gray-900">{p.price.toLocaleString()}</td>
+                                            <td className="py-3 text-gray-500">{format(parseISO(p.startDate), 'dd/MM/yyyy')}</td>
+                                            <td className="py-3 text-gray-500">{p.endDate ? format(parseISO(p.endDate), 'dd/MM/yyyy') : 'Hiện tại'}</td>
+                                            <td className="py-3">
+                                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}>
+                                                    {isActive ? 'Còn hiệu lực' : 'Hết hiệu lực'}
+                                                </span>
+                                            </td>
+                                            <td className="py-3 text-right">
+                                                <div className="flex items-center justify-end gap-2">
+                                                    {!p.endDate && (
+                                                        <button
+                                                            onClick={() => openEditPriceModal(p)}
+                                                            className="text-gray-400 hover:text-blue-600 p-1 rounded hover:bg-gray-100 transition-colors"
+                                                            title="Sửa giá"
+                                                        >
+                                                            <EditIcon />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                                {!prices?.length && <tr><td colSpan={5} className="py-4 text-center text-gray-400">Chưa có dữ liệu giá.</td></tr>}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
-                {/* CARD B: Giờ chốt đăng ký */}
+                {/* CUTOFF HOUR CARD */}
                 <div className="bg-white rounded-xl border border-[#eef2f7] shadow-sm p-5 relative flex flex-col h-full">
                     <div className="flex items-center gap-3 mb-3">
                         <div className="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center">
@@ -425,10 +552,13 @@ export default function SystemConfigContent() {
             {/* MODAL */}
             {activeModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-                    <div className="bg-white rounded-xl shadow-lg w-full max-w-sm overflow-hidden">
+                    <div className="bg-white rounded-xl shadow-lg w-full max-w-md overflow-hidden">
                         <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                             <h3 className="font-bold text-gray-900">
-                                {editingId ? 'Cập nhật' : 'Thêm mới'} {activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}
+                                {activeModal === 'price'
+                                    ? (editingPriceId ? 'Sửa giá ăn' : 'Cập nhật giá ăn')
+                                    : (editingId ? 'Cập nhật' : 'Thêm mới') + (activeModal === 'dept' ? ' phòng ban' : ' chức vụ')
+                                }
                             </h3>
                             <button
                                 onClick={() => setActiveModal(null)}
@@ -437,37 +567,128 @@ export default function SystemConfigContent() {
                                 ✕
                             </button>
                         </div>
-                        <div className="p-5">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Tên {activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}
-                            </label>
-                            <input
-                                autoFocus
-                                type="text"
-                                value={newItemName}
-                                onChange={(e) => setNewItemName(e.target.value)}
-                                className="w-full h-10 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                placeholder={`Nhập tên ${activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}...`}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') handleSaveItem();
-                                }}
-                            />
-                        </div>
-                        <div className="px-5 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
-                            <button
-                                onClick={() => setActiveModal(null)}
-                                className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
-                            >
-                                Hủy
-                            </button>
-                            <button
-                                onClick={handleSaveItem}
-                                disabled={!newItemName.trim() || createDept.isPending || createPos.isPending || updateDept.isPending || updatePos.isPending}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
-                            >
-                                {createDept.isPending || createPos.isPending || updateDept.isPending || updatePos.isPending ? 'Đang lưu...' : (editingId ? 'Cập nhật' : 'Thêm mới')}
-                            </button>
-                        </div>
+
+                        {activeModal === 'price' ? (
+                            (!editingPriceId && wizardStep === 'selection') ? (
+                                <div className="p-5 grid gap-4">
+                                    <button
+                                        onClick={() => handleSelectPriceMode('tomorrow')}
+                                        className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+                                    >
+                                        <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-200">
+                                            <CalendarIcon className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <div className="font-medium text-gray-900">Áp dụng từ ngày mai</div>
+                                            <div className="text-sm text-gray-500">Cập nhật nhanh, áp dụng ngay sau 0h đêm nay</div>
+                                        </div>
+                                    </button>
+
+                                    <button
+                                        onClick={() => handleSelectPriceMode('custom')}
+                                        className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left group"
+                                    >
+                                        <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-200">
+                                            <EditIcon />
+                                        </div>
+                                        <div>
+                                            <div className="font-medium text-gray-900">Chọn ngày áp dụng</div>
+                                            <div className="text-sm text-gray-500">Lên lịch thay đổi giá cho một ngày trong tương lai</div>
+                                        </div>
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="p-5 space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Giá (VNĐ)</label>
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                value={newPriceValue}
+                                                onChange={e => setNewPriceValue(e.target.value)}
+                                                autoFocus
+                                                className="w-full h-10 pl-3 pr-8 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                placeholder="Nhập giá tiền..."
+                                            />
+                                            <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none text-gray-400">₫</div>
+                                        </div>
+                                    </div>
+
+                                    {(editingPriceId || priceMode === 'custom') && (
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu hiệu lực</label>
+                                            <input
+                                                type="date"
+                                                value={newPriceDate}
+                                                onChange={e => setNewPriceDate(e.target.value)}
+                                                disabled={editingPriceId && !isLatestPrice}
+                                                min={!editingPriceId ? format(addDays(new Date(), 1), 'yyyy-MM-dd') : undefined}
+                                                className={`w-full h-10 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${editingPriceId && !isLatestPrice ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : ''}`}
+                                            />
+                                            {editingPriceId && !isLatestPrice ? (
+                                                <p className="text-xs text-amber-600 mt-1">Không thể sửa ngày bắt đầu của các mốc giá lịch sử.</p>
+                                            ) : (
+                                                <p className="text-xs text-gray-500 mt-1">
+                                                    {priceMode === 'custom' && !editingPriceId
+                                                        ? 'Ngày bắt đầu phải là tương lai.'
+                                                        : 'Giá cũ sẽ tự động kết thúc vào ngày trước ngày này.'}
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        ) : (
+                            <div className="p-5">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Tên {activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}
+                                </label>
+                                <input
+                                    autoFocus
+                                    type="text"
+                                    value={newItemName}
+                                    onChange={(e) => setNewItemName(e.target.value)}
+                                    className="w-full h-10 px-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder={`Nhập tên ${activeModal === 'dept' ? 'phòng ban' : 'chức vụ'}...`}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') handleSaveItem();
+                                    }}
+                                />
+                            </div>
+                        )}
+
+                        {/* Footer logic: Hide Save button if in Wizard Selection step */}
+                        {!(activeModal === 'price' && !editingPriceId && wizardStep === 'selection') && (
+                            <div className="px-5 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+                                <button
+                                    onClick={() => {
+                                        // If in Wizard Input step (and creating new), Back button goes to Selection
+                                        if (activeModal === 'price' && !editingPriceId && wizardStep === 'input') {
+                                            setWizardStep('selection');
+                                        } else {
+                                            setActiveModal(null);
+                                        }
+                                    }}
+                                    className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
+                                >
+                                    {activeModal === 'price' && !editingPriceId && wizardStep === 'input' ? 'Quay lại' : 'Hủy'}
+                                </button>
+                                <button
+                                    onClick={activeModal === 'price' ? handleSavePrice : handleSaveItem}
+                                    disabled={
+                                        activeModal === 'price'
+                                            ? (!newPriceValue || (!editingPriceId && !newPriceDate))
+                                            : (!newItemName.trim() || createDept.isPending || createPos.isPending || updateDept.isPending || updatePos.isPending)
+                                    }
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                    {activeModal === 'price'
+                                        ? (editingPriceId ? 'Cập nhật' : 'Lưu thay đổi')
+                                        : (createDept.isPending || createPos.isPending || updateDept.isPending || updatePos.isPending ? 'Đang lưu...' : (editingId ? 'Cập nhật' : 'Thêm mới'))
+                                    }
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

@@ -14,6 +14,7 @@ import mealRoutes from './routes/meals.js';
 import checkinRoutes from './routes/checkin.js';
 import reportRoutes from './routes/reports.js';
 import configRoutes from './routes/config.js';
+import priceRoutes, { ensureLegacyPriceMigrated } from './routes/prices.js';
 
 // Import middleware
 import { errorHandler } from './middleware/errorHandler.js';
@@ -55,6 +56,10 @@ app.use('/api/meals', mealRoutes);
 app.use('/api/checkin', checkinRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/config', configRoutes);
+app.use('/api/prices', priceRoutes);
+
+// Run migration check on startup
+ensureLegacyPriceMigrated().catch(err => console.error('Migration failed:', err));
 
 // Error handler
 app.use(errorHandler);

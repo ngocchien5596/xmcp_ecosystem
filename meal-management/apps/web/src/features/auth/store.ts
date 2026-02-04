@@ -90,6 +90,7 @@ export const useAuthStore = create<AuthStore>()(
             partialize: (state) => ({
                 token: state.token,
                 user: state.user,
+                isAuthenticated: state.isAuthenticated,
             }),
             onRehydrateStorage: () => (state) => {
                 state?.setHasHydrated(true);

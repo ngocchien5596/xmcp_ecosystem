@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
 import { useMealDetail, useStartMeal, useEndMeal, useUpdateMeal } from '@/features/meals/hooks';
-import { useManualCheckin, useScanEmployee } from '@/features/checkin/hooks';
+import { useManualCheckin, useScanEmployee, useScanGuest } from '@/features/checkin/hooks';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import toast from 'react-hot-toast';
@@ -13,6 +13,8 @@ import { Modal, Button, Input, ConfirmDialog } from '@/components/ui';
 import QRCode from 'qrcode';
 import { Html5Qrcode } from 'html5-qrcode';
 import { playCheckinSuccess, playCheckinError } from '@/lib/utils/audio';
+import { useAuthStore } from '@/features/auth';
+import { MealDetail, MealEvent } from '@/features/meals/api';
 
 // --- Premium Icons ---
 
@@ -90,6 +92,14 @@ const PencilIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
     </svg>
 );
 
+const MonitorIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="20" height="14" x="2" y="3" rx="2" />
+        <line x1="8" x2="16" y1="21" y2="21" />
+        <line x1="12" x2="12" y1="17" y2="21" />
+    </svg>
+);
+
 export default function MealDetailLayout({
     children,
     params,
@@ -98,15 +108,26 @@ export default function MealDetailLayout({
     params: { id: string };
 }) {
     const pathname = usePathname();
+    const router = useRouter();
     const id = params.id;
     const baseUrl = `/meals/${id}`;
 
-    const { data: meal, isLoading } = useMealDetail(id);
+    const { user } = useAuthStore();
+    const isAdmin = user?.role === 'ADMIN_KITCHEN' || user?.role === 'ADMIN_SYSTEM';
+
+    React.useEffect(() => {
+        if (user && !isAdmin) {
+            router.replace('/dashboard');
+        }
+    }, [user, isAdmin, router]);
+
+    const { data: meal, isLoading } = useMealDetail(id) as { data: MealDetail | undefined, isLoading: boolean };
     const startMutation = useStartMeal();
     const endMutation = useEndMeal();
     const updateMeal = useUpdateMeal();
     const manualCheckin = useManualCheckin();
     const scanEmployee = useScanEmployee();
+    const scanGuest = useScanGuest();
 
     // Checkin State
     const [manualCode, setManualCode] = useState('');
@@ -205,9 +226,22 @@ export default function MealDetailLayout({
 
     const handleScanSuccess = async (decodedText: string) => {
         try {
-            // Assuming format: {"id": "...", "type": "EMPLOYEE", ...}
+            // QR format: {"id": "...", "type": "EMPLOYEE" | "GUEST", ...}
             const data = JSON.parse(decodedText);
-            if (data.id) {
+
+            if (data.type === 'GUEST') {
+                try {
+                    await scanGuest.mutateAsync({
+                        mealEventId: id,
+                        guestId: data.id
+                    });
+                    playCheckinSuccess();
+                    setIsScannerOpen(false);
+                } catch (error) {
+                    playCheckinError();
+                }
+            } else {
+                // Default to employee if type is missing or is EMPLOYEE
                 try {
                     await scanEmployee.mutateAsync({
                         mealEventId: id,
@@ -243,9 +277,9 @@ export default function MealDetailLayout({
     const tabs = [
         { key: 'ingredients', label: 'Nguyên vật liệu', href: `${baseUrl}/ingredients`, icon: IngredientsIcon, badge: 0 },
         { key: 'menu', label: 'Thực đơn', href: `${baseUrl}/menu`, icon: MenuIcon, badge: 0 },
-        { key: 'staff', label: 'DS nhân viên', href: `${baseUrl}/staff`, icon: UsersIcon, badge: meal?.registrations?.filter(r => !r.isCancelled).length || 0 },
-        { key: 'guests', label: 'Khách', href: `${baseUrl}/guests`, icon: GuestIcon, badge: meal?.guests?.length || 0 },
-        { key: 'checkins', label: 'Đã checkin', href: `${baseUrl}/checkins`, icon: CheckedInIcon, badge: meal?.checkins?.length || 0 },
+        { key: 'staff', label: 'DS nhân viên', href: `${baseUrl}/staff`, icon: UsersIcon, badge: (meal as MealDetail)?.registrations?.filter((r: any) => !r.isCancelled).length || 0 },
+        { key: 'guests', label: 'Khách', href: `${baseUrl}/guests`, icon: GuestIcon, badge: (meal as MealDetail)?.guests?.length || 0 },
+        { key: 'checkins', label: 'Đã checkin', href: `${baseUrl}/checkins`, icon: CheckedInIcon, badge: (meal as MealDetail)?.checkins?.length || 0 },
     ];
 
     if (isLoading) {
@@ -301,27 +335,36 @@ export default function MealDetailLayout({
                 </div>
 
                 {/* Right Actions */}
-                <div className="flex gap-3 w-full md:w-auto justify-end">
-                    {meal.status === 'DRAFT' && (
+                {isAdmin && (
+                    <div className="flex gap-3 w-full md:w-auto justify-end">
                         <button
-                            onClick={() => setIsStartConfirmOpen(true)}
-                            disabled={startMutation.isPending}
-                            className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                            onClick={() => window.open(`/meals/${id}/display`, '_blank')}
+                            className="h-9 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-all"
                         >
-                            {startMutation.isPending ? "Đang xử lý..." : <><PlayIcon className="w-3.5 h-3.5 fill-current" /> Bắt đầu phục vụ</>}
+                            <MonitorIcon className="w-3.5 h-3.5" /> Màn hình TV
                         </button>
-                    )}
 
-                    {meal.status === 'IN_PROGRESS' && (
-                        <button
-                            onClick={() => setIsEndConfirmOpen(true)}
-                            disabled={endMutation.isPending}
-                            className="h-9 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
-                        >
-                            {endMutation.isPending ? "Đang xử lý..." : <><SquareIcon className="w-3.5 h-3.5 fill-current" /> Kết thúc buổi ăn</>}
-                        </button>
-                    )}
-                </div>
+                        {meal.status === 'DRAFT' && (
+                            <button
+                                onClick={() => setIsStartConfirmOpen(true)}
+                                disabled={startMutation.isPending}
+                                className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                            >
+                                {startMutation.isPending ? "Đang xử lý..." : <><PlayIcon className="w-3.5 h-3.5 fill-current" /> Bắt đầu phục vụ</>}
+                            </button>
+                        )}
+
+                        {meal.status === 'IN_PROGRESS' && (
+                            <button
+                                onClick={() => setIsEndConfirmOpen(true)}
+                                disabled={endMutation.isPending}
+                                className="h-9 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                            >
+                                {endMutation.isPending ? "Đang xử lý..." : <><SquareIcon className="w-3.5 h-3.5 fill-current" /> Kết thúc buổi ăn</>}
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
 
             {/* INFO & ACTION BAR */}
@@ -369,8 +412,8 @@ export default function MealDetailLayout({
                         </div>
                     ) : (
                         <div className="flex flex-wrap items-center gap-6 relative pr-8">
-                            {/* Edit Button (Visible only in DRAFT) */}
-                            {meal.status === 'DRAFT' && (
+                            {/* Edit Button (Visible only in DRAFT and for Admins) */}
+                            {meal.status === 'DRAFT' && isAdmin && (
                                 <button
                                     onClick={() => setIsEditing(true)}
                                     className="absolute -right-2 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all"
@@ -405,15 +448,9 @@ export default function MealDetailLayout({
                     )}
                 </div>
 
-                {/* Right: Check-in Actions (Only if IN_PROGRESS) */}
-                {meal.status === 'IN_PROGRESS' && (
+                {/* Right: Check-in Actions (Only if IN_PROGRESS and for Admins) */}
+                {meal.status === 'IN_PROGRESS' && isAdmin && (
                     <div className="w-full xl:w-auto flex flex-col md:flex-row items-center gap-4 pt-4 xl:pt-0 border-t xl:border-t-0 border-gray-100">
-                        {/* Check-in Message */}
-                        {/* <div className="hidden xl:flex items-center gap-2 text-xs font-medium text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-100 mr-2">
-                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            Check-in đang mở
-                        </div> */}
-
                         {/* Manual Checkin Compact */}
                         <div className="flex items-center gap-2 w-full md:w-auto">
                             <input

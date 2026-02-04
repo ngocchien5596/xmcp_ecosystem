@@ -6,15 +6,10 @@ import { startOfDay, endOfDay, parseISO } from 'date-fns';
 import { calculateReportStats } from '../utils/reportUtils.js';
 
 const router: Router = Router();
-const MEAL_PRICE = 25000; // Hardcoded for now, should be in SystemConfig
+// MEAL_PRICE removed, using dynamic history
 
 // GET /api/reports/summary
-// TEMPORARY DEBUG: Allowed all authenticated users
-router.get('/ping', (req, res) => {
-    res.json({ success: true, message: 'pong reports' });
-});
-
-router.get('/summary', authenticate, async (req, res) => {
+router.get('/summary', authenticate, authorize('ADMIN_KITCHEN', 'HR', 'ADMIN_SYSTEM'), async (req, res) => {
     console.log('📨 GET /api/reports/summary hit!', req.query);
     try {
         const { startDate, endDate, search, departmentId } = req.query;
@@ -84,9 +79,14 @@ router.get('/summary', authenticate, async (req, res) => {
             orderBy: { employeeCode: 'asc' }
         });
 
+        // Fetch Price History
+        const priceConfigs = await prisma.mealPriceConfig.findMany({
+            orderBy: { startDate: 'desc' }
+        });
+
         // 1. Calculate Individual Stats
         const reportData = employees.map(emp => {
-            return calculateReportStats(emp, emp.checkins, emp.registrations);
+            return calculateReportStats(emp, emp.checkins, emp.registrations, priceConfigs);
         });
 
         // 2. Calculate Total Ingredient Cost for Completed Meals
@@ -137,7 +137,7 @@ router.get('/summary', authenticate, async (req, res) => {
 });
 
 // GET /api/reports/export
-router.get('/export', authenticate, async (req, res) => {
+router.get('/export', authenticate, authorize('ADMIN_KITCHEN', 'HR', 'ADMIN_SYSTEM'), async (req, res) => {
     console.log('📨 GET /api/reports/export hit!', req.query);
     try {
         const { startDate, endDate, search, departmentId } = req.query;
@@ -188,8 +188,12 @@ router.get('/export', authenticate, async (req, res) => {
             orderBy: { employeeCode: 'asc' }
         });
 
+        const priceConfigs = await prisma.mealPriceConfig.findMany({
+            orderBy: { startDate: 'desc' }
+        });
+
         const reportData = employees.map(emp => {
-            return calculateReportStats(emp, emp.checkins, emp.registrations);
+            return calculateReportStats(emp, emp.checkins, emp.registrations, priceConfigs);
         });
 
         // Create Excel Workbook

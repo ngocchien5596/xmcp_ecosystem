@@ -83,20 +83,21 @@ interface MenuItem {
     label: string;
     href: string;
     icon: React.ComponentType<{ className?: string }>;
+    roles?: string[]; // Allowed roles. If undefined, allowed for all.
 }
 
 const menuItems: MenuItem[] = [
     { key: 'calendar', label: 'Lịch ăn', href: '/dashboard', icon: CalendarIcon },
     { key: 'checkin', label: 'Quét mã QR', href: '/checkin', icon: QRScanIcon },
-    { key: 'meals', label: 'Quản lý bữa ăn', href: '/meals', icon: FoodTrayIcon },
-    { key: 'accounts', label: 'Cấp tài khoản', href: '/accounts', icon: IdCardIcon },
-    { key: 'config', label: 'Cấu hình hệ thống', href: '/config', icon: SettingsIcon },
+    { key: 'meals', label: 'Quản lý bữa ăn', href: '/meals', icon: FoodTrayIcon, roles: ['ADMIN_KITCHEN', 'ADMIN_SYSTEM'] },
+    { key: 'accounts', label: 'Cấp tài khoản', href: '/accounts', icon: IdCardIcon, roles: ['HR', 'ADMIN_SYSTEM'] },
+    { key: 'config', label: 'Cấu hình hệ thống', href: '/config', icon: SettingsIcon, roles: ['ADMIN_SYSTEM'] },
     { key: 'myqr', label: 'Mã QR của tôi', href: '/my-qr', icon: QRCodeIcon },
-    { key: 'reports', label: 'Báo cáo', href: '/reports', icon: ReportIcon },
+    { key: 'reports', label: 'Báo cáo', href: '/reports', icon: ReportIcon, roles: ['ADMIN_KITCHEN', 'HR', 'ADMIN_SYSTEM'] },
     { key: 'password', label: 'Đổi mật khẩu', href: '/change-password', icon: LockIcon },
 ];
 
-export function LeftMenu() {
+export function LeftMenu({ onScanClick, userRole }: { onScanClick?: () => void; userRole?: string }) {
     const pathname = usePathname();
 
     const isActive = (href: string) => {
@@ -110,21 +111,45 @@ export function LeftMenu() {
         <aside className="w-[220px] bg-white pt-4 pl-4 pr-3 shrink-0">
             <nav className="space-y-1">
                 {menuItems.map((item) => {
+                    // Role check
+                    if (item.roles && (!userRole || !item.roles.includes(userRole))) {
+                        return null;
+                    }
+
                     const active = isActive(item.href);
                     const Icon = item.icon;
+
+                    const content = (
+                        <div className={cn(
+                            'w-full flex items-center gap-3 px-4 py-2.5 rounded-lg cursor-pointer transition-colors duration-150',
+                            active
+                                ? 'bg-blue-50 text-blue-600'
+                                : 'text-gray-900 hover:bg-gray-50'
+                        )}>
+                            <Icon className={cn('w-[18px] h-[18px]', active ? 'stroke-blue-600' : 'stroke-gray-900')} />
+                            <span className="text-[15px] font-medium">{item.label}</span>
+                        </div>
+                    );
+
+                    if (item.key === 'checkin' && onScanClick) {
+                        return (
+                            <button
+                                key={item.key}
+                                onClick={onScanClick}
+                                className="w-full text-left"
+                            >
+                                {content}
+                            </button>
+                        );
+                    }
+
                     return (
                         <Link
                             key={item.key}
                             href={item.href}
-                            className={cn(
-                                'w-full flex items-center gap-3 px-4 py-2.5 rounded-lg cursor-pointer transition-colors duration-150',
-                                active
-                                    ? 'bg-blue-50 text-blue-600'
-                                    : 'text-gray-900 hover:bg-gray-50'
-                            )}
+                            className="w-full"
                         >
-                            <Icon className={cn('w-[18px] h-[18px]', active ? 'stroke-blue-600' : 'stroke-gray-900')} />
-                            <span className="text-[15px] font-medium">{item.label}</span>
+                            {content}
                         </Link>
                     );
                 })}

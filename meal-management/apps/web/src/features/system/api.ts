@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import type { SystemConfig, RegistrationPreset, Department, Position, UpdateConfigRequest } from './types';
+import type { SystemConfig, RegistrationPreset, Department, Position, UpdateConfigRequest, MealPriceConfig } from './types';
 
 interface ApiResponse<T> {
     success: boolean;
@@ -60,6 +60,21 @@ export const systemApi = {
 
     deletePosition: async (id: string) => {
         const response = await api.delete<any, ApiResponse<any>>(`/config/positions/${id}`);
+        return response.data;
+    },
+
+    getPrices: async () => {
+        const response = await api.get<any, ApiResponse<MealPriceConfig[]>>('/prices');
+        return response.data;
+    },
+
+    createPrice: async (data: { price: number; startDate: string }) => {
+        const response = await api.post<any, ApiResponse<MealPriceConfig>>('/prices', data);
+        return response.data;
+    },
+
+    updatePrice: async (id: string, data: { price?: number; startDate?: string }) => {
+        const response = await api.put<any, ApiResponse<any>>(`/prices/${id}`, data);
         return response.data;
     },
 };

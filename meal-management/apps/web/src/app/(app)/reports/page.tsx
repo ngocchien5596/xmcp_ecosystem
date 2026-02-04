@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuthStore } from '@/features/auth';
 import {
     Calendar as CalendarIcon,
     Search as SearchIcon,
@@ -73,6 +75,16 @@ const StatCard = ({
 };
 
 export default function ReportPage() {
+    const { user } = useAuthStore();
+    const canView = user?.role === 'ADMIN_KITCHEN' || user?.role === 'HR' || user?.role === 'ADMIN_SYSTEM';
+    const router = useRouter();
+
+    useEffect(() => {
+        if (user && !canView) {
+            router.replace('/dashboard');
+        }
+    }, [user, canView, router]);
+
     const today = new Date();
     const [dateRange, setDateRange] = useState({
         start: format(startOfMonth(today), 'yyyy-MM-dd'),
@@ -281,7 +293,7 @@ export default function ReportPage() {
                                     <th className="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Mã NV</th>
                                     <th className="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Họ và tên</th>
                                     <th className="py-4 px-6 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Phòng ban</th>
-                                    <th className="py-4 px-6 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Đã ăn/Tổng</th>
+                                    <th className="py-4 px-6 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Đã ăn/Đã đăng ký</th>
                                     <th className="py-4 px-6 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Bỏ lỡ</th>
                                     <th className="py-4 px-6 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổng tiền</th>
                                     <th className="py-4 px-6 w-[50px]"></th>

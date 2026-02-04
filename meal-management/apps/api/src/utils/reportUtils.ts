@@ -2,16 +2,16 @@
 // Logic for calculating report stats
 // Extracted for testability
 
-const MEAL_PRICE = 25000;
-
 export function calculateReportStats(
     emp: any,
     checkins: any[],
-    registrations: any[]
+    registrations: any[],
+    priceConfigs: any[] = [] // [{ startDate, endDate, price }]
 ) {
     let totalRegistered = 0;
     let totalEaten = 0;
     let totalSkipped = 0;
+    let totalCost = 0;
 
     // Map MealEventId -> Checkin Status
     const checkinMap = new Set(checkins.map(c => c.mealEventId));
@@ -19,9 +19,13 @@ export function calculateReportStats(
 
     registrations.forEach(reg => {
         totalRegistered++;
+        let isSkipped = false;
+        let isEaten = false;
+
         // Check if eaten
         if (checkinMap.has(reg.mealEventId)) {
             totalEaten++;
+            isEaten = true;
         } else {
             // Only count as skipped if date is past
             const mealDate = new Date(reg.mealEvent.mealDate);
@@ -31,7 +35,36 @@ export function calculateReportStats(
 
             if (d1 < d2) {
                 totalSkipped++;
+                isSkipped = true;
             }
+        }
+
+        // Calculate Cost if Eaten or Skipped
+        // (Assuming we charge for skipped meals too, which is implied by "totalSkipped" being tracked financially usually)
+        if (isEaten || isSkipped) {
+            const mDate = new Date(reg.mealEvent.mealDate);
+            // specific logic: Find price config valid for mDate
+            // Config matches if startDate <= mDate AND (endDate == null OR endDate >= mDate)
+
+            // Sort to ensure we get likely matches, but we can just findFirst
+            // In case of overlap errors in DB (shouldn't happen), assume first match.
+            const validConfig = priceConfigs.find(cfg => {
+                const start = new Date(cfg.startDate);
+                start.setHours(0, 0, 0, 0);
+
+                const end = cfg.endDate ? new Date(cfg.endDate) : null;
+                if (end) {
+                    end.setHours(23, 59, 59, 999);
+                }
+
+                // Check if mealDate is within range [start, end]
+                return start <= mDate && (!end || end >= mDate);
+            });
+
+            // Default to 0 or fallback price if not found (e.g. 25000 legacy?)
+            // Putting 0 safe for now or maybe log error?
+            const price = validConfig ? validConfig.price : 0;
+            totalCost += price;
         }
     });
 
@@ -43,6 +76,6 @@ export function calculateReportStats(
         meals: totalRegistered,
         eaten: totalEaten,
         skipped: totalSkipped,
-        total: (totalEaten + totalSkipped) * MEAL_PRICE
+        total: totalCost
     };
 }

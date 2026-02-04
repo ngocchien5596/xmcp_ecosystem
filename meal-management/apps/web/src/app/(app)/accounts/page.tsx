@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { useAccounts, useDeleteAccount } from '@/features/accounts';
 import { useDepartments } from '@/features/system';
+import { useAuthStore } from '@/features/auth';
 import { ConfirmDialog } from '@/components/ui';
 import { formatDateTime } from '@/lib/utils/date';
 import {
@@ -27,6 +29,15 @@ export default function AccountManagementContent() {
     const { data: accounts, isLoading: isLoadingAccounts } = useAccounts();
     const { data: departments } = useDepartments();
     const deleteAccount = useDeleteAccount();
+    const { user } = useAuthStore();
+    const canManage = user?.role === 'HR' || user?.role === 'ADMIN_SYSTEM';
+    const router = useRouter();
+
+    useEffect(() => {
+        if (user && !canManage) {
+            router.replace('/dashboard');
+        }
+    }, [user, canManage, router]);
 
     const [searchTerm, setSearchTerm] = useState('');
     const [filterDept, setFilterDept] = useState('all');
@@ -91,22 +102,24 @@ export default function AccountManagementContent() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3 w-full md:w-auto">
-                        <Link
-                            href="/accounts/import"
-                            className="h-10 px-4 flex items-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm active:scale-95"
-                        >
-                            <FileUp className="w-4 h-4" />
-                            Nhập Excel
-                        </Link>
-                        <Link
-                            href="/accounts/create"
-                            className="h-10 px-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Thêm mới
-                        </Link>
-                    </div>
+                    {canManage && (
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <Link
+                                href="/accounts/import"
+                                className="h-10 px-4 flex items-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm active:scale-95"
+                            >
+                                <FileUp className="w-4 h-4" />
+                                Nhập Excel
+                            </Link>
+                            <Link
+                                href="/accounts/create"
+                                className="h-10 px-4 flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-200 active:scale-95"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Thêm mới
+                            </Link>
+                        </div>
+                    )}
                 </div>
 
 
@@ -241,23 +254,25 @@ export default function AccountManagementContent() {
                                                 )}
                                             </td>
                                             <td className="py-4 px-6 text-right">
-                                                <div className="flex items-center justify-end gap-1 transition-all">
-                                                    <Link
-                                                        href={`/accounts/${account.id}/edit`}
-                                                        className="p-2 hover:bg-blue-50 rounded-xl text-slate-400 hover:text-blue-600 transition-colors"
-                                                        title="Chỉnh sửa"
-                                                    >
-                                                        <Edit className="w-4 h-4" />
-                                                    </Link>
-                                                    <button
-                                                        onClick={() => handleDeleteClick(account.id, account.fullName)}
-                                                        className="p-2 hover:bg-rose-50 rounded-xl text-slate-400 hover:text-rose-600 transition-colors"
-                                                        title="Xóa tài khoản"
-                                                        disabled={deleteAccount.isPending}
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </div>
+                                                {canManage && (
+                                                    <div className="flex items-center justify-end gap-1 transition-all">
+                                                        <Link
+                                                            href={`/accounts/${account.id}/edit`}
+                                                            className="p-2 hover:bg-blue-50 rounded-xl text-slate-400 hover:text-blue-600 transition-colors"
+                                                            title="Chỉnh sửa"
+                                                        >
+                                                            <Edit className="w-4 h-4" />
+                                                        </Link>
+                                                        <button
+                                                            onClick={() => handleDeleteClick(account.id, account.fullName)}
+                                                            className="p-2 hover:bg-rose-50 rounded-xl text-slate-400 hover:text-rose-600 transition-colors"
+                                                            title="Xóa tài khoản"
+                                                            disabled={deleteAccount.isPending}
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
+                                                    </div>
+                                                )}
                                             </td>
                                         </tr>
                                     ))

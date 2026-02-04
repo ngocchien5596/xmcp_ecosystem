@@ -26,3 +26,12 @@ export interface Position {
 export interface UpdateConfigRequest {
     value: string;
 }
+
+export interface MealPriceConfig {
+    id: string;
+    price: number;
+    startDate: string;
+    endDate: string | null;
+    createdAt: string;
+    updatedAt: string;
+}

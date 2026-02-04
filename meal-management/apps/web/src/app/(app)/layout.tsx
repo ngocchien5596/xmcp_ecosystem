@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout';
 import { useAuthStore } from '@/features/auth';
 import { registrationApi } from '@/features/registrations/api';
 import { setServerTimeOffset } from '@/lib/utils/date';
+import { SelfScanModal } from '@/features/checkin/components/SelfScanModal';
 
 export default function AppLayout({
     children,
@@ -15,6 +16,7 @@ export default function AppLayout({
     const router = useRouter();
     const { user, isAuthenticated, checkAuth, _hasHydrated, token } = useAuthStore();
     const [isReady, setIsReady] = useState(false);
+    const [isScannerOpen, setIsScannerOpen] = useState(false);
 
     // Wait for hydration
     useEffect(() => {
@@ -50,10 +52,18 @@ export default function AppLayout({
     }
 
     return (
-        <AppShell
-            user={user ? { fullName: user.fullName, employeeCode: user.employeeCode } : undefined}
-        >
-            {children}
-        </AppShell>
+        <>
+            <AppShell
+                user={user ? { fullName: user.fullName, employeeCode: user.employeeCode } : undefined}
+                userRole={user?.role}
+                onScanClick={() => setIsScannerOpen(true)}
+            >
+                {children}
+            </AppShell>
+            <SelfScanModal
+                isOpen={isScannerOpen}
+                onClose={() => setIsScannerOpen(false)}
+            />
+        </>
     );
 }

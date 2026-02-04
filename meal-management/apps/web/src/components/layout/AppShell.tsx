@@ -9,14 +9,16 @@ interface AppShellProps {
         fullName: string;
         employeeCode: string;
     };
+    userRole?: string;
+    onScanClick?: () => void;
 }
 
-export function AppShell({ children, user }: AppShellProps) {
+export function AppShell({ children, user, userRole, onScanClick }: AppShellProps) {
     return (
         <div className="min-h-screen bg-white flex flex-col">
             <Header user={user} />
             <div className="flex flex-1">
-                <LeftMenu />
+                <LeftMenu onScanClick={onScanClick} userRole={userRole} />
                 <main className="flex-1 p-6 overflow-auto">
                     {children}
                 </main>

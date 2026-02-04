@@ -7,6 +7,7 @@ import { useMeals, useCreateMeal } from '@/features/meals/hooks';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { Modal, Input, Button, CreateButton } from '@/components/ui';
+import { useAuthStore } from '@/features/auth';
 
 // --- Premium Icons ---
 // ... (keep existing icons) 
@@ -177,7 +178,19 @@ function CreateMealForm({ onSuccess }: { onSuccess: () => void }) {
 // --- Use standard icons or import if available. Using inline for now to ensure consistency ---
 // ... Icons can remain but styling will change ...
 
+import { useRouter } from 'next/navigation';
+
 export default function MealManagementPage() {
+    const { user } = useAuthStore();
+    const isAdmin = user?.role === 'ADMIN_KITCHEN' || user?.role === 'ADMIN_SYSTEM';
+    const router = useRouter();
+
+    React.useEffect(() => {
+        if (user && !isAdmin) {
+            router.replace('/dashboard');
+        }
+    }, [user, isAdmin, router]);
+
     const [dateFilter, setDateFilter] = useState<string>('');
 
     // Construct local range for filter
@@ -233,9 +246,11 @@ export default function MealManagementPage() {
                         </button>
                     )}
 
-                    <CreateButton onClick={() => setIsCreateModalOpen(true)}>
-                        Thêm mới
-                    </CreateButton>
+                    {isAdmin && (
+                        <CreateButton onClick={() => setIsCreateModalOpen(true)}>
+                            Thêm mới
+                        </CreateButton>
+                    )}
                 </div>
             </div>
 
@@ -354,6 +369,6 @@ export default function MealManagementPage() {
             >
                 <CreateMealForm onSuccess={() => setIsCreateModalOpen(false)} />
             </Modal>
-        </div>
+        </div >
     );
 }

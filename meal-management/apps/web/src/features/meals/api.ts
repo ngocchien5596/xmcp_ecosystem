@@ -12,6 +12,7 @@ export interface MealEvent {
         registrations: number;
         guests: number;
     };
+    menuItems?: MenuItem[];
 }
 
 export interface Ingredient {

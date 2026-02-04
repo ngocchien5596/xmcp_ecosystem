@@ -4,7 +4,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { cn } from '@/lib/utils/cn';
 
 const CUTOFF_HOUR = 16;
-const MEAL_PRICE = 25000; // VND per meal
 
 // --- Updated Premium Icons ---
 
@@ -150,18 +149,50 @@ const generateCalendarData = (year: number, month: number, now: Date): DayData[]
     return data;
 };
 
-const calculateKPI = (calendarData: DayData[]) => {
+const calculateKPI = (calendarData: DayData[], prices: any[] = []) => {
     let totalEaten = 0, totalSkipped = 0, totalRegistered = 0;
+    let totalCost = 0;
+
+    // Helper to find price for a specific date
+    const getPriceForDate = (date: Date) => {
+        if (!prices || prices.length === 0) return 0;
+
+        // Find matching price config
+        // Logic: startDate <= date AND (endDate >= date OR endDate is null)
+        // Note: Prices are sorted by startDate desc usually, but let's just find first match
+        const match = prices.find(p => {
+            const start = new Date(p.startDate);
+            start.setHours(0, 0, 0, 0);
+
+            const end = p.endDate ? new Date(p.endDate) : null;
+            if (end) end.setHours(23, 59, 59, 999);
+
+            const target = new Date(date);
+            target.setHours(12, 0, 0, 0); // compare midday to be safe
+
+            return start <= target && (!end || end >= target);
+        });
+
+        return match ? match.price : 0;
+    };
+
     calendarData.forEach(day => {
         if (day.prevMonth || day.nextMonth || day.disabled) return;
         ['lunch', 'dinner'].forEach(m => {
             const state = m === 'lunch' ? day.lunch : day.dinner;
-            if (state === 'eaten') totalEaten++;
-            else if (state === 'skipped') totalSkipped++;
+            if (state === 'eaten') {
+                totalEaten++;
+                totalCost += getPriceForDate(day.date);
+            }
+            else if (state === 'skipped') {
+                totalSkipped++;
+                // If skipped meals are charged, uncomment below:
+                // totalCost += getPriceForDate(day.date);
+            }
             else if (state === 'registered') totalRegistered++;
         });
     });
-    return { totalEaten, totalSkipped, totalRegistered, totalCost: totalEaten * MEAL_PRICE };
+    return { totalEaten, totalSkipped, totalRegistered, totalCost };
 };
 
 const formatNumber = (num: number): string => num.toString().padStart(2, '0');
@@ -243,6 +274,7 @@ const DayCell = ({ data, now, onToggle }: { data: DayData; now: Date; onToggle: 
 // --- Main Dashboard Page ---
 
 import { useRegistrationCalendar, useToggleRegistration } from '@/features/registrations/hooks';
+import { usePrices } from '@/features/system/hooks'; // Hook to fetch prices
 import { QuickRegisterModal } from '@/features/registrations/components/QuickRegisterModal';
 import { registrationApi } from '@/features/registrations/api';
 
@@ -254,7 +286,9 @@ export default function DashboardPage() {
     const [isPresetOpen, setIsPresetOpen] = useState(false);
 
     // API Data
+    // API Data
     const { data: apiResponse, isLoading } = useRegistrationCalendar(selectedYear, selectedMonth);
+    const { data: prices } = usePrices(); // Fetch price history
     const toggleReg = useToggleRegistration();
 
     // Sync with server time and update every minute
@@ -326,7 +360,7 @@ export default function DashboardPage() {
         });
     }, [selectedYear, selectedMonth, apiResponse, currentTime]);
 
-    const kpi = useMemo(() => calculateKPI(calendarData), [calendarData]);
+    const kpi = useMemo(() => calculateKPI(calendarData, prices), [calendarData, prices]);
 
     const handleMonthChange = (offset: number) => {
         if (selectedMonth + offset < 0) { setSelectedMonth(11); setSelectedYear(prev => prev - 1); }

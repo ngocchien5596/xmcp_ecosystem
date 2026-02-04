@@ -40,6 +40,11 @@ router.get('/', authenticate, authorize('ADMIN_KITCHEN', 'ADMIN_SYSTEM'), async 
                         registrations: { where: { isCancelled: false } },
                         guests: true
                     }
+                },
+                menuItems: {
+                    select: {
+                        name: true
+                    }
                 }
             },
             orderBy: { mealDate: 'desc' }
