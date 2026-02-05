@@ -6,8 +6,13 @@ import { AppShell } from '@/components/layout';
 import { useAuthStore } from '@/features/auth';
 import { registrationApi } from '@/features/registrations/api';
 import { setServerTimeOffset } from '@/lib/utils/date';
-import { SelfScanModal } from '@/features/checkin/components/SelfScanModal';
 import { ReviewModal } from '@/features/reviews/components/ReviewModal';
+import dynamic from 'next/dynamic';
+
+const SelfScanModal = dynamic(
+    () => import('@/features/checkin/components/SelfScanModal').then((mod) => mod.SelfScanModal),
+    { ssr: false }
+);
 
 export default function AppLayout({
     children,

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/features/auth';
+import { Eye, EyeOff } from 'lucide-react';
 
 // Placeholder for background image
 const bgUrl = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920&q=80";
@@ -12,6 +13,7 @@ export default function LoginPage() {
     const { login, isLoading, error, isAuthenticated, checkAuth, _hasHydrated } = useAuthStore();
     const [employeeCode, setEmployeeCode] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
@@ -117,26 +119,38 @@ export default function LoginPage() {
                         {/* Password Field */}
                         <div>
                             <label className="flex items-center gap-2 mb-2">
-                                {/* Lock icon */}
-                                <svg
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="currentColor"
-                                    className="text-vttext-secondary"
-                                >
-                                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
-                                </svg>
                                 <span className="font-semibold text-vttext-secondary">Mật khẩu</span>
                             </label>
-                            <input
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="••••••••"
-                                className="w-full h-12 px-4 border border-vtborder rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent transition-all duration-200"
-                                required
-                            />
+                            <div className="relative group">
+                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-vttext-secondary">
+                                    <svg
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                        className="text-vttext-secondary"
+                                    >
+                                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+                                    </svg>
+                                </div>
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="••••••••"
+                                    className="w-full h-12 pl-12 pr-12 border border-vtborder rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent transition-all duration-200"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-blue-600 transition-colors focus:outline-none"
+                                    tabIndex={-1}
+                                    title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                                >
+                                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                </button>
+                            </div>
                         </div>
 
                         {/* Submit Button */}

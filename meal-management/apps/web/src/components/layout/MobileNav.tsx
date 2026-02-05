@@ -3,15 +3,16 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils/cn';
-import { Home, QrCode, ScanLine, Menu, X, User } from 'lucide-react';
+import { Home, QrCode, ScanLine, Menu, X, User, Star } from 'lucide-react';
 import { useState } from 'react';
 
 interface MobileNavProps {
     onScanClick?: () => void;
+    onReviewClick?: () => void;
     userRole?: string;
 }
 
-export function MobileNav({ onScanClick, userRole }: MobileNavProps) {
+export function MobileNav({ onScanClick, onReviewClick, userRole }: MobileNavProps) {
     const pathname = usePathname();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -64,8 +65,16 @@ export function MobileNav({ onScanClick, userRole }: MobileNavProps) {
                         </button>
                     </div>
 
-                    {/* 4. Support/Review (Link to Review for now) */}
-                    {/* <Link // TODO: Add logic later */}
+                    {/* 4. Review Button */}
+                    <button
+                        onClick={onReviewClick}
+                        className={cn(
+                            "flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors text-gray-400 hover:text-gray-600"
+                        )}
+                    >
+                        <Star size={22} />
+                        <span className="text-[10px] font-bold">Đánh giá</span>
+                    </button>
 
                     {/* 5. Menu / Profile */}
                     <button
@@ -121,7 +130,3 @@ export function MobileNav({ onScanClick, userRole }: MobileNavProps) {
         </>
     );
 }
-
-// Add padding-bottom for iPhone Home Bar area
-// tailwind.config.ts should have `pb-safe` utility or handled manually.
-// For now, standard pb-4 is likely handled by fixed positioning effectively.

@@ -275,6 +275,94 @@ const DayCell = ({ data, now, onToggle }: { data: DayData; now: Date; onToggle: 
     );
 };
 
+const MobileDayItem = ({ data, now, onToggle }: { data: DayData; now: Date; onToggle: (day: number, meal: 'lunch' | 'dinner') => void; }) => {
+    const { day, date, disabled, prevMonth, nextMonth, lunch, dinner } = data;
+    // Skip rendering if not current month (handled in parent map, but good safety)
+    if (prevMonth || nextMonth) return null;
+
+    const available = !disabled && isDateAvailable(date, now);
+    const isTodayDate = isToday(date, now);
+
+    // Get Day Name (Thứ 2, Thứ 3...)
+    const daysOfWeek = ['CN', 'THỨ 2', 'THỨ 3', 'THỨ 4', 'THỨ 5', 'THỨ 6', 'THỨ 7'];
+    const dayName = daysOfWeek[date.getDay()];
+
+    const getButton = (type: MealState, meal: 'lunch' | 'dinner') => {
+        if (disabled) return null;
+
+        const isLunch = meal === 'lunch';
+        const Icon = isLunch ? SunIcon : MoonIcon;
+        const iconColor = isLunch ? "text-orange-500" : "text-indigo-500";
+        const iconBg = isLunch ? "bg-orange-50" : "bg-indigo-50";
+
+        // 1. Explicit States
+        if (type === 'eaten') return <div className="w-11 h-11 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-100 ring-2 ring-white/50"><UtensilsIcon className="w-6 h-6 text-white" /></div>;
+        if (type === 'skipped') return <div className="w-11 h-11 bg-rose-500 rounded-xl flex items-center justify-center shadow-lg shadow-rose-100 ring-2 ring-white/50"><XIcon className="w-6 h-6 text-white" /></div>;
+
+        if (type === 'registered') {
+            if (!available) {
+                // Past/Locked Registered
+                return <div className="w-11 h-11 bg-state-info/50 rounded-xl flex items-center justify-center ring-1 ring-slate-100"><CheckIcon className="w-6 h-6 text-white/50" /></div>;
+            }
+            // Active Registered
+            return (
+                <button
+                    onClick={() => onToggle(day, meal)}
+                    className="w-11 h-11 bg-state-info rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition-all shadow-md shadow-blue-100"
+                >
+                    <CheckIcon className="w-6 h-6 text-white" />
+                </button>
+            );
+        }
+
+        // 2. Availability / Fallback
+        if (available) {
+            return (
+                <button onClick={() => onToggle(day, meal)} className="w-11 h-11 bg-slate-100 rounded-xl flex items-center justify-center cursor-pointer active:scale-95 transition-all border border-slate-200">
+                    <PlusIcon className="w-6 h-6 text-slate-400" />
+                </button>
+            );
+        }
+
+        // 3. Unavailable / Past
+        return <div className="w-11 h-11 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100"><XIcon className="w-5 h-5 text-slate-300" /></div>;
+    };
+
+    return (
+        <div className={cn(
+            "flex items-center justify-between p-4 border-b border-slate-100 last:border-0",
+            isTodayDate ? "bg-brand-soft/30 -mx-2 px-6" : ""
+        )}>
+            {/* Left: Date Info */}
+            <div className="flex flex-col">
+                <div className="flex items-baseline gap-2">
+                    <span className={cn("text-2xl font-black tracking-tighter", isTodayDate ? "text-brand" : "text-slate-700")}>{day}</span>
+                    {isTodayDate && <span className="text-[9px] font-bold bg-brand text-white px-2 py-0.5 rounded-full">HÔM NAY</span>}
+                </div>
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{dayName}</span>
+            </div>
+
+            {/* Right: Actions */}
+            <div className="flex items-center gap-6">
+                {/* Lunch */}
+                <div className="flex flex-col items-center gap-2">
+                    <SunIcon className="w-4 h-4 text-orange-400" />
+                    {getButton(lunch, 'lunch')}
+                </div>
+
+                {/* Divider */}
+                <div className="w-px h-8 bg-slate-200" />
+
+                {/* Dinner */}
+                <div className="flex flex-col items-center gap-2">
+                    <MoonIcon className="w-4 h-4 text-indigo-400" />
+                    {getButton(dinner, 'dinner')}
+                </div>
+            </div>
+        </div>
+    );
+};
+
 // --- Main Dashboard Page ---
 
 // --- Main Dashboard Page ---
@@ -466,7 +554,9 @@ export default function DashboardPage() {
                             <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin" />
                         </div>
                     )}
-                    <div className="grid grid-cols-7 gap-1 mb-2 px-4 pt-6 pb-4 border-b border-slate-50">
+
+                    {/* DESKTOP: Grid View */}
+                    <div className="hidden md:grid grid-cols-7 gap-1 mb-2 px-4 pt-6 pb-4 border-b border-slate-50">
                         {['THỨ 2', 'THỨ 3', 'THỨ 4', 'THỨ 5', 'THỨ 6', 'THỨ 7', 'CN'].map((day) => (
                             <div key={day} className="text-center text-[11px] font-black text-slate-400 tracking-[0.2em]">
                                 {day}
@@ -474,7 +564,7 @@ export default function DashboardPage() {
                         ))}
                     </div>
 
-                    <div className="grid grid-cols-7 gap-2 p-4">
+                    <div className="hidden md:grid grid-cols-7 gap-2 p-4">
                         {calendarData.map((data, index) => (
                             <DayCell
                                 key={`${selectedYear}-${selectedMonth}-${index}`}
@@ -483,6 +573,27 @@ export default function DashboardPage() {
                                 onToggle={handleToggle}
                             />
                         ))}
+                    </div>
+
+                    {/* MOBILE: List View */}
+                    <div className="md:hidden flex flex-col pt-4">
+                        {calendarData.map((data, index) => {
+                            // Correctly Skip padding cells for mobile list
+                            if (data.prevMonth || data.nextMonth) return null;
+
+                            return (
+                                <MobileDayItem
+                                    key={`mobile-${selectedYear}-${selectedMonth}-${index}`}
+                                    data={data}
+                                    now={currentTime}
+                                    onToggle={handleToggle}
+                                />
+                            );
+                        })}
+                        {/* Empty state if no days (unlikely) */}
+                        {calendarData.filter(d => !d.prevMonth && !d.nextMonth).length === 0 && (
+                            <div className="text-center py-10 text-slate-400">Không có dữ liệu</div>
+                        )}
                     </div>
                 </div>
 

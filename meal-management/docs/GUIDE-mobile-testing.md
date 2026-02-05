@@ -23,7 +23,7 @@ You need the internal IP address of your computer assigned by the router.
     2.  Type `ifconfig | grep "inet " | grep -v 127.0.0.1`.
     3.  Look for the IP like `192.168.x.x`.
 
-### Step 2: Configure Proxy URL (CRITICAL UPDATE)
+### Step 2: Configure Proxy URL (CRITICAL)
 We have enabled a "Proxy Mode" so you only need to connect to port 3000.
 
 1.  Open file: `apps/web/.env.local`
@@ -32,84 +32,70 @@ We have enabled a "Proxy Mode" so you only need to connect to port 3000.
     *   **After**: `NEXT_PUBLIC_API_URL=http://<YOUR_IP>:3000/api`
     *   *Example*: `NEXT_PUBLIC_API_URL=http://192.168.1.5:3000/api`
 
-> **Note**: Do NOT use port 4000. Use 3000. Next.js will verify the IP and forward requests to the backend for you. This bypasses many connection errors.
-
 ### Step 3: Run Servers on Network
-You need to expose Frontend to the network.
+1.  **Restart the server** (Ctrl+C then run again) for config changes to apply.
+2.  Run: `npm run dev -- -H 0.0.0.0`
+3.  Logs should show: `Ready on http://0.0.0.0:3000`
 
-*   **Frontend (Next.js)**:
-    1.  **Restart the server** (Ctrl+C then run again) for config changes to apply.
-    2.  Run: `npm run dev -- -H 0.0.0.0`
-    3.  Logs should show: `Ready on http://0.0.0.0:3000`
+### Step 4: Enable Camera on Mobile (IMPORTANT)
+Browsers block Camera access on HTTP sites (except localhost). Since you are using an IP address, it is treated as "Insecure".
 
-*   **Backend (API)**:
-    1.  Just ensure it is running (`npm run start` or similar).
+**You MUST enable a flag to allow the Camera:**
 
-### Step 4: Access on Mobile
-1.  Open Chrome/Safari on your phone.
-2.  Type the IP address from Step 1, followed by port `:3000`.
-    *   *URL*: `http://192.168.1.5:3000`
-3.  Login and test functionality.
+*   **Android (Chrome)**:
+    1.  Open Chrome on your phone.
+    2.  Go to address: `chrome://flags`
+    3.  Search for: `unsafely-treat-insecure-origin-as-secure`
+    4.  Enable it and enter your IP URL: `http://192.168.1.5:3000` (Replace with your specific IP).
+    5.  Relaunch Chrome.
 
-## 3. Troubleshooting
+*   **iOS (Safari)**:
+    *   Safari is stricter. You usually cannot bypass this easily on local WiFi without HTTPS.
+    *   **Workaround**: Use Chrome on iOS if possible, or you might need a tunneling tool like **ngrok** (`ngrok http 3000`) to get an HTTPS URL.
 
-### "Site can't be reached" (Connection timed out)
-Usually blocked by **Windows Firewall**.
-*   **Fix**:
-    1.  Search "Firewall & network protection" on Windows.
-    2.  Select active network (Private/Public).
-    3.  Turn **OFF** "Microsoft Defender Firewall".
-    4.  Try again. (Remember to turn it back ON later).
+### Step 5: Access & Test
+1.  Open browser on phone.
+2.  Go to `http://192.168.1.5:3000`
+3.  Try scanning QR. The browser should now ask for Camera permission.
 
 ---
 
 # HƯỚNG DẪN-mobile-testing (Tiếng Việt)
 
-> **Mục tiêu**: Cho phép kiểm thử ứng dụng đang chạy cục bộ (local) trên thiết bị di động thật (iOS/Android) thông qua Proy Port 3000.
+> **Mục tiêu**: Hướng dẫn chạy test trên điện thoại thật.
 
-## 1. Yêu cầu tiên quyết
--   **Máy tính**: Đang chạy dự án Meal Management.
--   **Điện thoại**: iPhone hoặc Android.
--   **Cùng mạng WiFi**: Cả hai thiết bị BẮT BUỘC phải kết nối vào cùng một mạng WiFi.
+## 1. Yêu cầu
+-   Máy tính & Điện thoại cùng WiFi.
 
-## 2. Hướng dẫn từng bước
+## 2. Hướng dẫn
 
-### Bước 1: Tìm địa chỉ IP nội bộ của máy tính
-Đây là địa chỉ IP mà router cấp cho máy tính của bạn.
+### Bước 1: Tìm IP Máy tính
+-   Windows: `ipconfig` -> Lấy IPv4 (VD: `192.168.1.5`).
 
-*   **Trên Windows**:
-    1.  Mở **Command Prompt** (cmd) hoặc **PowerShell**.
-    2.  Gõ lệnh `ipconfig` và nhấn Enter.
-    3.  Tìm dòng **IPv4 Address** (thường ở mục Wireless LAN adapter Wi-Fi).
-    4.  *Ví dụ*: `192.168.1.5` hoặc `192.168.0.101`.
+### Bước 2: Cấu hình Proxy (file .env.local)
+-   Sửa `NEXT_PUBLIC_API_URL` thành: `http://<IP_CỦA_BẠN>:3000/api`
+-   **Lưu ý**: Dùng cổng **3000**.
 
-### Bước 2: Cấu hình địa chỉ Proxy (CẬP NHẬT QUAN TRỌNG)
-Chúng ta sẽ dùng cơ chế Proxy qua cổng 3000 để tránh lỗi chặn kết nối vào cổng 4000.
+### Bước 3: Chạy Server
+-   Tắt server cũ, chạy lại: `npm run dev -- -H 0.0.0.0`
+-   Đảm bảo Backend cũng đang chạy.
 
-1.  Mở file: `apps/web/.env.local`
-2.  Sửa dòng `NEXT_PUBLIC_API_URL` thành IP bạn tìm được ở Bước 1, nhưng dùng **PORT 3000**.
-    *   **Trước**: `NEXT_PUBLIC_API_URL=http://localhost:4000/api`
-    *   **Sau**: `NEXT_PUBLIC_API_URL=http://192.168.1.5:3000/api` (Thay 192.168.1.5 bằng IP của bạn)
+### Bước 4: Mở khóa Camera (QUAN TRỌNG NHẤT)
+Điện thoại sẽ CHẶN camera vì web đang chạy HTTP (kém bảo mật). Bạn cần cho phép nó.
 
-> **Lưu ý**: Dùng cổng **3000**, KHÔNG dùng 4000. Web sẽ tự chuyển tiếp yêu cầu sang Backend giúp bạn.
+*   **Android (Chrome)**:
+    1.  Vào trình duyệt Chrome trên điện thoại.
+    2.  Gõ vào thanh địa chỉ: `chrome://flags`
+    3.  Tìm kiếm từ khóa: `insecure`
+    4.  Mục "Insecure origins treated as secure": Chọn **Enabled**.
+    5.  Điền IP vào ô bên dưới: `http://192.168.1.5:3000` (Thay bằng IP máy bạn).
+    6.  Bấm Relaunch để khởi động lại Chrome.
 
-### Bước 3: Chạy Server để Cho phép kết nối ngoài
+*   **iPhone (iOS)**:
+    *   iOS bảo mật rất chặt, khó test Camera qua HTTP local.
+    *   **Khuyên dùng**: Mượn máy Android để test chức năng Quét QR.
+    *   Hoặc dùng phần mềm **ngrok** trên máy tính để tạo link HTTPS.
 
-1.  **QUAN TRỌNG**: Bạn phải **Tắt và Bật lại server Frontend** thì thay đổi ở Bước 2 mới có hiệu lực.
-2.  Chạy lệnh: `npm run dev -- -H 0.0.0.0`
-3.  Backend API cứ để chạy bình thường.
-
-### Bước 4: Truy cập trên điện thoại
-1.  Mở trình duyệt (Chrome/Safari) trên điện thoại.
-2.  Nhập địa chỉ IP ở Bước 1, thêm đuôi `:3000`.
-    *   *Ví dụ*: `http://192.168.1.5:3000`
-3.  Đăng nhập và dùng thử.
-
-## 3. Khắc phục sự cố
-
-### Lỗi "Không thể truy cập trang web" (Connection timed out)
-Do **Tường lửa Windows (Firewall)** chặn.
-*   **Cách sửa**:
-    1.  Tìm kiếm "Firewall & network protection".
-    2.  Chọn mạng đang dùng.
-    3.  Tạm thời **TẮT (OFF)** mục "Microsoft Defender Firewall".
+### Bước 5: Truy cập
+-   Vào `http://192.168.1.5:3000` trên điện thoại.
+-   Đăng nhập -> Bấm nút Quét QR -> Chọn "Cho phép" Camera.

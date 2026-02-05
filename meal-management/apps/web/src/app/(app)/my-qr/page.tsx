@@ -175,26 +175,25 @@ export default function MyQrContent() {
                             </div>
                         </div>
 
-                        {/* Secret Code Section */}
                         <div className="w-full mt-10 p-6 bg-slate-50/80 rounded-[24px] border border-slate-100 space-y-4">
                             <div className="flex items-center justify-between px-2">
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mã bí mật cá nhân</p>
-                                <button
-                                    onClick={() => setShowSecret(!showSecret)}
-                                    className="p-1.5 hover:bg-white rounded-lg transition-colors text-slate-400 hover:text-blue-600"
-                                >
-                                    {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                </button>
                             </div>
 
-                            <div className="relative">
+                            <div className="relative group">
                                 <input
                                     type={showSecret ? "text" : "password"}
                                     value={secretCode}
                                     onChange={(e) => setSecretCode(e.target.value)}
-                                    className="w-full h-12 px-5 bg-white border border-slate-200 rounded-xl text-lg font-bold text-slate-900 tracking-[0.3em] placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-300 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-center"
+                                    className="w-full h-12 pl-5 pr-12 bg-white border border-slate-200 rounded-xl text-lg font-bold text-slate-900 tracking-[0.3em] placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-300 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-center"
                                     placeholder="••••••••"
                                 />
+                                <button
+                                    onClick={() => setShowSecret(!showSecret)}
+                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-blue-600 transition-colors"
+                                >
+                                    {showSecret ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                </button>
                             </div>
 
                             <button

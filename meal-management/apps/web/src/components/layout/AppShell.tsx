@@ -32,7 +32,7 @@ export function AppShell({ children, user, userRole, onScanClick, onReviewClick 
             </div>
 
             {/* Mobile Navigation */}
-            <MobileNav onScanClick={onScanClick} userRole={userRole} />
+            <MobileNav onScanClick={onScanClick} onReviewClick={onReviewClick} userRole={userRole} />
         </div>
     );
 }

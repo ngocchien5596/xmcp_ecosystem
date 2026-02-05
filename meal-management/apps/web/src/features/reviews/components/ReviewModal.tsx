@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { format, parse, isValid } from 'date-fns';
 import { toast } from 'react-hot-toast';
 import { Calendar as CalendarIcon, Upload, X, Camera, Loader2 } from 'lucide-react'; // Added Icons
 import { Modal, Button, Input } from '@/components/ui';
+import { cn } from '@/lib/utils/cn'; // Added cn
 import { useCreateReview, useImageUpload } from '../hooks'; // Added hook
 import { ImagePreviewModal } from './ImagePreviewModal';
 
@@ -24,8 +25,17 @@ export function ReviewModal({ isOpen, onClose }: ReviewModalProps) {
     const [previewImage, setPreviewImage] = useState<string | null>(null);
     const [isAnonymous, setIsAnonymous] = useState(true);
 
+    const [localPreview, setLocalPreview] = useState<string | null>(null); // NEW: Local blob for immediate preview
+
     const createReview = useCreateReview();
-    const { uploadImage, isUploading, isCompressing } = useImageUpload(); // Use hook
+    const { uploadImage, isUploading, isCompressing } = useImageUpload();
+
+    // Cleanup blob url on unmount
+    useEffect(() => {
+        return () => {
+            if (localPreview) URL.revokeObjectURL(localPreview);
+        };
+    }, [localPreview]);
 
     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -37,17 +47,32 @@ export function ReviewModal({ isOpen, onClose }: ReviewModalProps) {
             return;
         }
 
+        // 1. Immediate Local Preview
+        const objectUrl = URL.createObjectURL(file);
+        setLocalPreview(objectUrl);
+
+        // Reset input to allow re-selecting same file
+        e.target.value = '';
+
+        // 2. Upload in background
         const uploadedUrl = await uploadImage(file);
         if (uploadedUrl) {
             setImageUrl(uploadedUrl);
+        } else {
+            // If upload fails, maybe clear preview or show error state?
+            // For now, keep preview but submission will fail validation if logic requires imageUrl
+            // But currently logic allows empty image? No, let's keep it simple.
         }
-
-        // Reset input
-        e.target.value = '';
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        // Check if upload is still in progress
+        if ((isUploading || isCompressing) && !imageUrl) {
+            toast.error('Vui lòng đợi ảnh tải lên hoàn tất');
+            return;
+        }
 
         // Parse date from dd/MM/yyyy to yyyy-MM-dd
         const parsedDate = parse(date, 'dd/MM/yyyy', new Date());
@@ -73,10 +98,10 @@ export function ReviewModal({ isOpen, onClose }: ReviewModalProps) {
             toast.success('Gửi đánh giá thành công! Cảm ơn bạn.');
             setComment('');
             setImageUrl('');
+            setLocalPreview(null); // Clear local preview
             onClose();
         } catch (error: any) {
             console.error('Submit review error:', error);
-            // API interceptor returns error.response.data, so 'error' here IS the data object
             const errorMessage = error?.error || error?.response?.data?.error || error?.message || 'Không thể gửi đánh giá. Vui lòng thử lại.';
             toast.error(errorMessage);
         }
@@ -110,7 +135,6 @@ export function ReviewModal({ isOpen, onClose }: ReviewModalProps) {
                                 aria-hidden="true"
                                 onChange={(e) => {
                                     if (e.target.value) {
-                                        // e.target.value is yyyy-MM-dd from picker
                                         const pickerDate = parse(e.target.value, 'yyyy-MM-dd', new Date());
                                         if (isValid(pickerDate)) {
                                             setDate(format(pickerDate, 'dd/MM/yyyy'));
@@ -134,7 +158,7 @@ export function ReviewModal({ isOpen, onClose }: ReviewModalProps) {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                    <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Nội dung góp ý</label>
+                    <label className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Nội dung</label>
                     <textarea
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
@@ -155,7 +179,7 @@ export function ReviewModal({ isOpen, onClose }: ReviewModalProps) {
                         onChange={handleFileSelect}
                     />
 
-                    {!imageUrl ? (
+                    {!localPreview && !imageUrl ? (
                         <div
                             onClick={() => !isUploading && !isCompressing && fileInputRef.current?.click()}
                             className={`
@@ -187,12 +211,19 @@ export function ReviewModal({ isOpen, onClose }: ReviewModalProps) {
                             )}
                         </div>
                     ) : (
-                        <div className="relative w-full h-48 rounded-xl overflow-hidden border border-gray-200 group cursor-zoom-in" onClick={() => setImageUrl && setPreviewImage(imageUrl)}>
+                        <div className="relative w-full h-48 rounded-xl overflow-hidden border border-gray-200 group cursor-zoom-in" onClick={() => (localPreview || imageUrl) && setPreviewImage(localPreview || imageUrl)}>
                             <img
-                                src={imageUrl}
+                                src={localPreview || imageUrl}
                                 alt="Preview"
-                                className="w-full h-full object-cover"
+                                className={cn("w-full h-full object-cover transition-opacity", (isUploading || isCompressing) ? "opacity-50" : "opacity-100")}
                             />
+                            {/* Loading Overlay */}
+                            {(isUploading || isCompressing) && (
+                                <div className="absolute inset-0 flex items-center justify-center">
+                                    <Loader2 className="w-8 h-8 text-white animate-spin drop-shadow-md" />
+                                </div>
+                            )}
+
                             {/* Overlay for actions */}
                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
 
