@@ -146,14 +146,14 @@ export default function MyQrContent() {
                 </div>
 
                 {/* 2. Main content */}
-                <div className="flex flex-col items-center justify-center py-8">
-                    <div className="w-full max-w-[440px] bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden p-8 flex flex-col items-center">
+                <div className="flex flex-col items-center justify-center py-4 lg:py-8">
+                    <div className="w-full max-w-[440px] bg-white rounded-[32px] border border-slate-100 shadow-xl shadow-slate-200/50 overflow-hidden p-4 md:p-8 flex flex-col items-center">
 
                         {/* QR Display Area */}
-                        <div className="relative group">
+                        <div className="relative group w-full flex justify-center">
                             {/* Decorative frame */}
-                            <div className="w-[280px] h-[280px] bg-slate-50 border-2 border-slate-100 rounded-[28px] flex items-center justify-center p-4 transition-all group-hover:border-blue-200 group-hover:bg-blue-50/30">
-                                <div className="w-full h-full bg-white rounded-2xl shadow-sm flex items-center justify-center p-4 overflow-hidden">
+                            <div className="w-full max-w-[280px] aspect-square bg-slate-50 border-2 border-slate-100 rounded-[28px] flex items-center justify-center p-4 transition-all group-hover:border-blue-200 group-hover:bg-blue-50/30">
+                                <div className="w-full h-full bg-white rounded-2xl shadow-sm flex items-center justify-center p-2 overflow-hidden">
                                     {qrCodeUrl ? (
                                         <img src={qrCodeUrl} alt="My QR Code" className="w-full h-full object-contain" />
                                     ) : (

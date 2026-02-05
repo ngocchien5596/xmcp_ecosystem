@@ -2,6 +2,7 @@
 
 import { Header } from './Header';
 import { LeftMenu } from './LeftMenu';
+import { MobileNav } from './MobileNav';
 
 interface AppShellProps {
     children: React.ReactNode;
@@ -18,12 +19,20 @@ export function AppShell({ children, user, userRole, onScanClick, onReviewClick 
     return (
         <div className="min-h-screen bg-white flex flex-col">
             <Header user={user} />
-            <div className="flex flex-1">
-                <LeftMenu onScanClick={onScanClick} onReviewClick={onReviewClick} userRole={userRole} />
-                <main className="flex-1 p-6 overflow-auto">
+            <div className="flex flex-1 relative">
+                {/* Desktop Sidebar - Hidden on Mobile */}
+                <div className="hidden lg:block h-full shrink-0">
+                    <LeftMenu onScanClick={onScanClick} onReviewClick={onReviewClick} userRole={userRole} />
+                </div>
+
+                {/* Main Content */}
+                <main className="flex-1 p-4 lg:p-6 overflow-auto w-full pb-20 lg:pb-6">
                     {children}
                 </main>
             </div>
+
+            {/* Mobile Navigation */}
+            <MobileNav onScanClick={onScanClick} userRole={userRole} />
         </div>
     );
 }

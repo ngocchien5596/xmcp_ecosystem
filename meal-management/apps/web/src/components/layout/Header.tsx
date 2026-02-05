@@ -41,24 +41,24 @@ export function Header({ user }: HeaderProps) {
     };
 
     return (
-        <header className="h-[72px] bg-white border-b border-gray-200 flex items-center px-6 shrink-0">
+        <header className="h-16 lg:h-[72px] bg-white border-b border-gray-200 flex items-center px-4 lg:px-6 shrink-0 justify-between">
             {/* Left - Logo */}
             <div className="flex items-center">
-                <div className="w-11 h-11 bg-white rounded flex items-center justify-center overflow-hidden border border-gray-100">
+                <div className="w-10 h-10 lg:w-11 lg:h-11 bg-white rounded flex items-center justify-center overflow-hidden border border-gray-100">
                     <img src="/logo.jpg" alt="Logo" className="w-full h-full object-cover" />
                 </div>
-                <div className="ml-4">
-                    <h1 className="text-lg font-bold text-gray-900 leading-tight">
+                <div className="ml-3 lg:ml-4">
+                    <h1 className="text-base lg:text-lg font-bold text-gray-900 leading-tight line-clamp-1">
                         Hệ thống Quản lý suất ăn
                     </h1>
-                    <p className="text-sm text-gray-500 leading-tight">
+                    <p className="text-xs lg:text-sm text-gray-500 leading-tight hidden sm:block">
                         Công ty CP Xi măng Cẩm phả
                     </p>
                 </div>
             </div>
 
-            {/* Center - Time */}
-            <div className="flex-1 flex justify-center">
+            {/* Center - Time (Hidden on Mobile) */}
+            <div className="flex-1 flex justify-center hidden lg:flex">
                 <div className="text-center">
                     <div className="text-3xl font-semibold text-gray-900">{formatTime(currentTime)}</div>
                     <div className="text-sm text-gray-500">{formatDate(currentTime)}</div>
@@ -66,17 +66,17 @@ export function Header({ user }: HeaderProps) {
             </div>
 
             {/* Right - User */}
-            <div className="flex items-center gap-4">
-                <div className="text-right">
-                    <div className="font-semibold text-vttext-primary">{user?.fullName || 'Guest'}</div>
-                    <div className="text-sm text-vttext-secondary">MNV: {user?.employeeCode || '---'}</div>
+            <div className="flex items-center gap-2 lg:gap-4">
+                <div className="text-right hidden sm:block">
+                    <div className="font-semibold text-vttext-primary text-sm lg:text-base">{user?.fullName || 'Guest'}</div>
+                    <div className="text-xs lg:text-sm text-vttext-secondary">MNV: {user?.employeeCode || '---'}</div>
                 </div>
-                <div className="w-10 h-10 bg-brand rounded-full flex items-center justify-center text-white font-semibold">
+                <div className="w-8 h-8 lg:w-10 lg:h-10 bg-brand rounded-full flex items-center justify-center text-white font-semibold text-sm lg:text-base">
                     {user?.fullName ? getInitial(user.fullName) : 'G'}
                 </div>
                 <button
                     onClick={logout}
-                    className="p-2 text-vttext-muted hover:text-brand hover:bg-brand-soft rounded-lg transition-all duration-200"
+                    className="p-1.5 lg:p-2 text-vttext-muted hover:text-brand hover:bg-brand-soft rounded-lg transition-all duration-200"
                     title="Đăng xuất"
                 >
                     <LogOut className="w-5 h-5" />
