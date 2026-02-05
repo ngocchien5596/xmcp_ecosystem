@@ -65,15 +65,15 @@ function IngredientForm({ mealId, onSuccess, initialData }: IngredientFormProps)
                         <select
                             name="unit"
                             required
-                            defaultValue={initialData?.unit}
+                            defaultValue={initialData?.unit || 'kg'}
                             className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all outline-none appearance-none"
                         >
-                            <option value="">Chọn đơn vị...</option>
                             <option value="kg">kg</option>
                             <option value="l">lít</option>
                             <option value="thùng">thùng</option>
                             <option value="cái">cái</option>
                             <option value="chai">chai</option>
+                            <option value="quả">quả</option>
                         </select>
                         <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
                             <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -99,8 +99,8 @@ function IngredientForm({ mealId, onSuccess, initialData }: IngredientFormProps)
 
 export default function IngredientsPage({ params }: { params: { id: string } }) {
     const { id } = params;
-    const { data: response, isLoading } = useMealDetail(id);
-    const meal: MealDetail | undefined = response;
+    const { data: response, isLoading } = useMealDetail(id) as { data: MealDetail | undefined, isLoading: boolean };
+    const meal = response;
     const deleteMutation = useDeleteIngredient();
 
     // Modal States

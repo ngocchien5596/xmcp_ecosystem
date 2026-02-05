@@ -338,7 +338,7 @@ export default function MealDetailLayout({
                 {isAdmin && (
                     <div className="flex gap-3 w-full md:w-auto justify-end">
                         <button
-                            onClick={() => window.open(`/meals/${id}/display`, '_blank')}
+                            onClick={() => window.open(`/display/${id}`, '_blank')}
                             className="h-9 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-sm font-medium flex items-center gap-2 shadow-sm transition-all"
                         >
                             <MonitorIcon className="w-3.5 h-3.5" /> Màn hình TV

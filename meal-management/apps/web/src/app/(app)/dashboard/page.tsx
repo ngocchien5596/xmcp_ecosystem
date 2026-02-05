@@ -338,23 +338,26 @@ export default function DashboardPage() {
                 const available = isDateAvailable(date, currentTime);
                 const isTodayDate = isToday(date, currentTime);
                 const isCompleted = event?.status === 'COMPLETED';
-                // Filter only active registrations
-                const hasReg = event?.registrations?.some((r: any) => !r.isCancelled);
+
+                // Find any registration for the current user
+                const registration = event?.registrations?.find((r: any) => true); // In this context, registrations is already filtered by employeeId in backend
                 const hasCheckin = event?.checkins?.length > 0;
 
-                // 1. If no active registration, it's either available (future) or missed (past)
-                if (!hasReg) {
+                // 1. If no registration record exists, it's just available or missed
+                if (!registration) {
                     return (available || isTodayDate) ? 'available' : 'missed';
                 }
 
-                // 2. If has registration, check if eaten
+                // 2. If registration is CANCELLED (Kitchen override)
+                if (registration.isCancelled) {
+                    return 'skipped'; // Display as Red X (Skipped)
+                }
+
+                // 3. Active registration logic
                 if (hasCheckin) return 'eaten';
-
-                // 3. If has registration but not eaten
-                // If meal is COMPLETED (ended), then it is Skipped (Red X)
                 if (isCompleted) return 'skipped';
-
                 if (available || isTodayDate) return 'registered';
+
                 return 'skipped';
             };
 

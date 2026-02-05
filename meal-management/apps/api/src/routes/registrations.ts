@@ -97,25 +97,36 @@ export const toggleRegistrationHandler = async (req: any, res: any, next: any) =
         });
 
         if (registration) {
-            // Toggle
-            await prisma.registration.update({
-                where: { id: registration.id },
-                data: { isCancelled: !registration.isCancelled, cancelledAt: !registration.isCancelled ? new Date() : null }
-            });
+            // New logic: 
+            // 1. If it was a normal active registration, DELETE it (Un-register)
+            // 2. If it was a CANCELLED registration (Kitchen override), reactive it (isCancelled: false)
+            if (!registration.isCancelled) {
+                // User un-registers: Delete the record
+                await prisma.registration.delete({
+                    where: { id: registration.id }
+                });
 
-            res.json({
-                success: true,
-                data: {
-                    message: registration.isCancelled ? 'Đăng ký thành công' : 'Hủy đăng ký thành công',
-                    action: registration.isCancelled ? 'registered' : 'cancelled'
-                }
-            });
+                return res.json({
+                    success: true,
+                    data: {
+                        message: 'Hủy đăng ký thành công',
+                        action: 'un-registered'
+                    }
+                });
+            } else {
+                // Was cancelled by kitchen (isCancelled: true)
+                // FR-MEAL-004: Kitchen-mandated skips cannot be reactivated by the user
+                return res.status(400).json({
+                    success: false,
+                    error: 'Suất ăn đã bị nhà bếp hủy, không thể đăng ký lại.'
+                });
+            }
         } else {
-            // Create new
+            // Create new active registration
             await prisma.registration.create({
                 data: { mealEventId: mealEvent.id, employeeId }
             });
-            res.json({
+            return res.json({
                 success: true,
                 data: { message: 'Đăng ký thành công', action: 'registered' }
             });
@@ -185,12 +196,11 @@ router.post('/preset', authenticate, async (req, res, next) => {
             });
 
             for (const reg of existingRegs) {
-                // Only cancel if it's currently active and can be modified
+                // Only delete if it can be modified (it's in the future and before cutoff)
                 const regEvent = await tx.mealEvent.findUnique({ where: { id: reg.mealEventId } });
                 if (regEvent && canModify(regEvent.mealDate)) {
-                    await tx.registration.update({
-                        where: { id: reg.id },
-                        data: { isCancelled: true, cancelledAt: new Date() }
+                    await tx.registration.delete({
+                        where: { id: reg.id }
                     });
                 }
             }
