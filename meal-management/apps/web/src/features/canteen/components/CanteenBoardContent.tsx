@@ -3,7 +3,11 @@
 import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
-import { MealDetail, MealEvent } from '@/features/meals/api';
+import { useCurrentTime } from '@/hooks/useCurrentTime';
+import { MealDetail, MealEvent, MealReview } from '@/features/meals/api';
+import clsx from 'clsx';
+import { ImagePreviewModal } from '@/features/reviews/components/ImagePreviewModal';
+import QRCode from 'qrcode';
 
 /**
  * CanteenBoardContent Component
@@ -53,17 +57,60 @@ const CalendarIcon = ({ color = "#E11D2E" }) => (
     </svg>
 );
 
+const StarIconForBoard = () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+);
+
+const QRCodeIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 3H9V9H3V3Z" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M15 3H21V9H15V3Z" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M3 15H9V21H3V15Z" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M15 15H21V21H15V15Z" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M7 6H5V8" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M19 6H17V8" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M7 18H5V16" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M19 18H17V16" stroke="#E11D2E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+);
+
 export const CanteenBoardContent: React.FC<CanteenBoardContentProps> = ({ currentMeal, todayMeals, tomorrowMeals }) => {
     const [currentTime, setCurrentTime] = useState(new Date());
+    const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
 
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+
+        const generateQR = async () => {
+            if (currentMeal?.qrToken) {
+                try {
+                    const url = await QRCode.toDataURL(currentMeal.qrToken, {
+                        width: 300,
+                        margin: 0,
+                        color: {
+                            dark: '#1e293b',
+                            light: '#ffffff'
+                        }
+                    });
+                    setQrCodeUrl(url);
+                } catch (err) {
+                    console.error('QR Gen Error:', err);
+                    setQrCodeUrl('');
+                }
+            }
+        };
+
+        generateQR();
+
         return () => clearInterval(timer);
-    }, []);
+    }, [currentMeal?.qrToken]);
 
     const totalRegistered = currentMeal.registrations?.filter(r => !r.isCancelled).length || 0;
     const totalCheckins = currentMeal.checkins?.length || 0;
     const progress = totalRegistered > 0 ? (totalCheckins / totalRegistered) * 100 : 0;
+    const reviews = currentMeal.reviews || [];
 
     const todayLunch = todayMeals.find(m => m.mealType === 'LUNCH');
     const todayDinner = todayMeals.find(m => m.mealType === 'DINNER');
@@ -72,31 +119,34 @@ export const CanteenBoardContent: React.FC<CanteenBoardContentProps> = ({ curren
 
     const recentHistory = [...(currentMeal.checkins || [])]
         .sort((a, b) => new Date(b.checkinTime).getTime() - new Date(a.checkinTime).getTime())
-        .slice(0, 6);
+        .slice(0, 20);
 
     const totalCost = currentMeal.ingredients?.reduce((sum, item) => sum + item.totalPrice, 0) || 0;
 
-    // Split ingredients for the two columns
+    const [previewImage, setPreviewImage] = useState<string | null>(null);
+
+    // Calculate progress bars for Check-in
+    const maxCapacity = 200; // Mock capacity per hour for visuals.ingredients?.length || 0) / 2);
     const half = Math.ceil((currentMeal.ingredients?.length || 0) / 2);
     const leftIngredients = currentMeal.ingredients?.slice(0, half) || [];
     const rightIngredients = currentMeal.ingredients?.slice(half) || [];
 
     return (
         <div className="min-h-screen bg-[#f8fafc] p-4 flex justify-center items-start overflow-auto">
-            <div className="w-full max-w-[1440px] bg-white rounded-xl border border-[#e5e7eb] shadow-sm overflow-hidden flex flex-col">
+            <div className="w-full bg-white rounded-xl border border-[#e5e7eb] shadow-sm overflow-hidden flex flex-col h-full">
 
                 {/* 2A: TOP STRIP */}
-                <div className="h-14 bg-[#fafafa] border-b border-[#e5e7eb] flex items-center justify-between px-6">
+                <div className="h-20 bg-[#fafafa] border-b border-[#e5e7eb] flex items-center justify-between px-8">
                     <div className="flex items-center gap-3">
                         <div className="flex-shrink-0">
                             <ForkIcon />
                         </div>
                         <div className="flex flex-col">
-                            <h1 className="text-xl font-bold text-[#1e293b] leading-tight flex items-center gap-2">
+                            <h1 className="text-2xl font-bold text-[#1e293b] leading-tight flex items-center gap-2">
                                 BẢNG THÔNG TIN NHÀ ĂN
                             </h1>
                             <div className="flex">
-                                <span className="bg-[#fee2e2] text-[#E11D2E] text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#fecaca] uppercase">
+                                <span className="bg-[#fee2e2] text-[#E11D2E] text-sm font-bold px-3 py-1 rounded border border-[#fecaca] uppercase">
                                     {currentMeal.mealType === 'LUNCH' ? 'BỮA TRƯA' : 'BỮA TỐI'}
                                 </span>
                             </div>
@@ -105,8 +155,8 @@ export const CanteenBoardContent: React.FC<CanteenBoardContentProps> = ({ curren
 
                     <div className="flex gap-10">
                         <div className="text-center">
-                            <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-0.5">HÔM NAY</p>
-                            <p className="text-base font-bold text-[#1e293b]">
+                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">HÔM NAY</p>
+                            <p className="text-lg font-bold text-[#1e293b]">
                                 {format(new Date(currentMeal.mealDate), "EEEE, dd/MM/yyyy", { locale: vi })}
                             </p>
                         </div>
@@ -116,91 +166,192 @@ export const CanteenBoardContent: React.FC<CanteenBoardContentProps> = ({ curren
                         </div> */}
                     </div>
 
-                    <div className="bg-[#E11D2E] text-white px-5 py-1.5 rounded-xl shadow-lg shadow-red-200">
-                        <span className="text-2xl font-bold tracking-widest tabular-nums">{format(currentTime, 'HH:mm:ss')}</span>
+                    <div className="bg-[#E11D2E] text-white px-6 py-2 rounded-xl shadow-lg shadow-red-200">
+                        <span className="text-3xl font-bold tracking-widest tabular-nums">{format(currentTime, 'HH:mm:ss')}</span>
                     </div>
                 </div>
 
                 {/* 2B: MAIN BODY */}
                 <div className="p-4 grid grid-cols-12 gap-4">
 
-                    {/* LEFT COLUMN (68% approx) */}
-                    <div className="col-span-12 lg:col-span-8 flex flex-col gap-4">
+                    {/* LEFT COLUMN (67% approx) */}
+                    <div className="col-span-12 lg:col-span-9 flex flex-col gap-4">
 
-                        {/* 3.1: THỰC ĐƠN HÔM NAY */}
-                        <div className="bg-white rounded-lg border border-[#e5e7eb] shadow-xs flex flex-col">
-                            <div className="px-4 py-3 border-b border-[#f1f5f9] flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-md bg-red-50 flex items-center justify-center">
-                                    <CalendarIcon />
+                        {/* ROW 1: QR CODE + TODAY MENU */}
+                        <div className="grid grid-cols-12 gap-4 h-[350px]">
+                            {/* 3.0: QR CODE (3 cols) */}
+                            <div className="col-span-5 bg-white rounded-lg border border-[#e5e7eb] shadow-xs flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                                <div className="absolute top-0 inset-x-0 h-1 bg-[#E11D2E]"></div>
+                                <div className="absolute bottom-0 inset-x-0 h-1 bg-[#E11D2E]"></div>
+
+                                {qrCodeUrl ? (
+                                    <div className="h-full max-h-[180px] aspect-square relative p-2 bg-white rounded-xl border border-slate-100 shadow-sm">
+                                        <img src={qrCodeUrl} alt="Meal QR" className="w-full h-full object-contain" />
+
+                                        {/* Corner decorations */}
+                                        <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#E11D2E] rounded-tl-md -translate-x-0.5 -translate-y-0.5"></div>
+                                        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#E11D2E] rounded-tr-md translate-x-0.5 -translate-y-0.5"></div>
+                                        <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#E11D2E] rounded-bl-md -translate-x-0.5 translate-y-0.5"></div>
+                                        <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#E11D2E] rounded-br-md translate-x-0.5 translate-y-0.5"></div>
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-col items-center justify-center h-full opacity-40">
+                                        <div className="w-12 h-12 border-2 border-dashed border-slate-400 rounded-lg mb-2"></div>
+                                        <span className="text-[10px] font-bold uppercase text-slate-400">Không có QR</span>
+                                    </div>
+                                )}
+
+                                <div className="mt-3 text-center">
+                                    <div className="flex items-center justify-center gap-1.5 text-[#E11D2E] mb-0.5">
+                                        <QRCodeIcon />
+                                        <h2 className="text-base font-black uppercase tracking-wide">MÃ SUẤT ĂN</h2>
+                                    </div>
+                                    <p className="text-xs font-medium text-slate-400 px-2 leading-tight">Quét mã này tại quầy để nhận suất ăn</p>
                                 </div>
-                                <h2 className="text-base font-black text-[#E11D2E] uppercase tracking-wide">THỰC ĐƠN HÔM NAY</h2>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 divide-x divide-[#f1f5f9]">
-                                <div className="p-4 flex flex-col gap-3">
-                                    <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wide">BỮA TRƯA</h3>
-                                    <ul className="space-y-2">
-                                        {todayLunch?.menuItems && todayLunch.menuItems.length > 0 ? todayLunch.menuItems.map((item, idx) => (
-                                            <li key={idx} className="text-sm font-medium text-[#334155]">{item.name}</li>
-                                        )) : (
-                                            <li className="text-sm text-slate-400 italic">Trống</li>
-                                        )}
-                                    </ul>
+
+                            {/* 3.1: THỰC ĐƠN HÔM NAY (9 cols) */}
+                            <div className="col-span-7 bg-white rounded-lg border border-[#e5e7eb] shadow-xs flex flex-col">
+                                <div className="px-4 py-3 border-b border-[#f1f5f9] flex items-center gap-3 bg-red-50/30">
+                                    <div className="w-8 h-8 rounded-md bg-red-100 flex items-center justify-center">
+                                        <CalendarIcon />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-lg font-black text-[#E11D2E] uppercase tracking-wide">THỰC ĐƠN HÔM NAY</h2>
+                                        <p className="text-[11px] font-bold text-red-400 uppercase tracking-widest">Ngon miệng mỗi ngày</p>
+                                    </div>
                                 </div>
-                                <div className="p-4 flex flex-col gap-3">
-                                    <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wide">BỮA TỐI</h3>
-                                    <ul className="space-y-2">
-                                        {todayDinner?.menuItems && todayDinner.menuItems.length > 0 ? todayDinner.menuItems.map((item, idx) => (
-                                            <li key={idx} className="text-sm font-medium text-[#334155]">{item.name}</li>
-                                        )) : (
-                                            <li className="text-sm text-slate-400 italic">Trống</li>
-                                        )}
-                                    </ul>
+                                <div className="grid grid-cols-2 divide-x divide-[#f1f5f9] flex-1">
+                                    <div className="p-4 flex flex-col gap-2 overflow-y-auto custom-scrollbar">
+                                        <h3 className="text-sm font-bold text-blue-600 uppercase tracking-wide border-b border-blue-100 pb-1 mb-1">BỮA TRƯA</h3>
+                                        <ul className="space-y-2">
+                                            {todayLunch?.menuItems && todayLunch.menuItems.length > 0 ? todayLunch.menuItems.map((item, idx) => (
+                                                <li key={idx} className="text-base font-bold text-[#334155] flex items-start gap-2">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-300 mt-2 shrink-0"></span>
+                                                    {item.name}
+                                                </li>
+                                            )) : (
+                                                <li className="text-sm text-slate-400 italic">Trống</li>
+                                            )}
+                                        </ul>
+                                    </div>
+                                    <div className="p-4 flex flex-col gap-2 overflow-y-auto custom-scrollbar">
+                                        <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wide border-b border-blue-100 pb-1 mb-1">BỮA TỐI</h3>
+                                        <ul className="space-y-1.5">
+                                            {todayDinner?.menuItems && todayDinner.menuItems.length > 0 ? todayDinner.menuItems.map((item, idx) => (
+                                                <li key={idx} className="text-sm font-bold text-[#334155] flex items-start gap-2">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-300 mt-1.5 shrink-0"></span>
+                                                    {item.name}
+                                                </li>
+                                            )) : (
+                                                <li className="text-sm text-slate-400 italic">Trống</li>
+                                            )}
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* 3.2: THỰC ĐƠN NGÀY MAI */}
-                        <div className="bg-white rounded-lg border border-[#e5e7eb] shadow-xs flex flex-col">
-                            <div className="px-4 py-3 border-b border-[#f1f5f9] flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-md bg-orange-50 flex items-center justify-center">
-                                    <CalendarIcon color="#f97316" />
+                        {/* ROW 2: FEEDBACK + TOMORROW MENU */}
+                        <div className="grid grid-cols-12 gap-4 h-[350px]">
+                            {/* 3.3: Ý KIẾN CBCNV (REVIEWS) - MOVED HERE (5 cols) */}
+                            <div className="col-span-5 bg-white rounded-lg border border-[#e5e7eb] shadow-xs flex flex-col relative overflow-hidden">
+                                <div className="px-3 py-3 border-b border-[#f1f5f9] flex flex-col gap-1 items-start bg-yellow-50/50">
+                                    <div className="flex items-center gap-2">
+                                        <StarIconForBoard />
+                                        <h2 className="text-xs font-black text-[#1e293b] uppercase">Ý KIẾN</h2>
+                                    </div>
+                                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Phản hồi mới nhất</span>
                                 </div>
-                                <h2 className="text-base font-black text-[#E11D2E] uppercase tracking-wide">THỰC ĐƠN NGÀY MAI</h2>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 divide-x divide-[#f1f5f9]">
-                                <div className="p-4 flex flex-col gap-3">
-                                    <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wide">BỮA TRƯA</h3>
-                                    <ul className="space-y-2">
-                                        {tomorrowLunch?.menuItems && tomorrowLunch.menuItems.length > 0 ? tomorrowLunch.menuItems.map((item, idx) => (
-                                            <li key={idx} className="text-sm font-medium text-[#334155]">{item.name}</li>
-                                        )) : (
-                                            <li className="text-sm text-slate-400 italic">Trống</li>
-                                        )}
-                                    </ul>
+
+                                <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3 custom-scrollbar">
+                                    {((currentMeal as any).reviews || []).length > 0 ? (currentMeal as any).reviews.map((rev: any, idx: number) => (
+                                        <div key={idx} className="bg-slate-50 p-2 rounded-lg border border-slate-100 shadow-sm flex flex-col gap-1">
+                                            <div className="flex justify-between items-start">
+                                                <span className="text-sm font-bold text-[#E11D2E] uppercase truncate max-w-[140px]">
+                                                    {rev.isAnonymous ? 'Ẩn danh' : (rev.employee?.fullName || 'Ẩn danh')}
+                                                </span>
+                                                <span className="text-xs text-slate-400 tabular-nums">
+                                                    {format(new Date(rev.createdAt), 'HH:mm')}
+                                                </span>
+                                            </div>
+
+                                            <p className="text-xs text-[#334155] font-medium line-clamp-2 leading-relaxed italic">
+                                                "{rev.comment}"
+                                            </p>
+
+                                            {rev.images && rev.images.length > 0 && (
+                                                <button
+                                                    onClick={() => setPreviewImage(rev.images[0])}
+                                                    className="mt-1 self-start flex items-center gap-1.5 px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded text-[10px] font-bold transition-colors cursor-pointer"
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-image"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>
+                                                    Xem ảnh
+                                                </button>
+                                            )}
+                                        </div>
+                                    )) : (
+                                        <div className="flex flex-col items-center justify-center py-6 opacity-40">
+                                            <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center mb-2">
+                                                <StarIconForBoard />
+                                            </div>
+                                            <span className="text-[10px] font-medium text-slate-400">Chưa có ý kiến nào</span>
+                                        </div>
+                                    )}
                                 </div>
-                                <div className="p-4 flex flex-col gap-3">
-                                    <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wide">BỮA TỐI</h3>
-                                    <ul className="space-y-2">
-                                        {tomorrowDinner?.menuItems && tomorrowDinner.menuItems.length > 0 ? tomorrowDinner.menuItems.map((item, idx) => (
-                                            <li key={idx} className="text-sm font-medium text-[#334155]">{item.name}</li>
-                                        )) : (
-                                            <li className="text-sm text-slate-400 italic">Trống</li>
-                                        )}
-                                    </ul>
+                            </div>      {/* 3.2: THỰC ĐƠN NGÀY MAI (9 cols) */}
+                            <div className="col-span-7 bg-white rounded-lg border border-[#e5e7eb] shadow-xs flex flex-col opacity-90">
+                                <div className="px-4 py-3 border-b border-[#f1f5f9] flex items-center gap-3 bg-orange-50/30">
+                                    <div className="w-8 h-8 rounded-md bg-orange-100 flex items-center justify-center">
+                                        <CalendarIcon color="#f97316" />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-lg font-black text-[#E11D2E] uppercase tracking-wide">THỰC ĐƠN NGÀY MAI</h2>
+                                        <p className="text-[11px] font-bold text-orange-400 uppercase tracking-widest">Đăng ký ngay</p>
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 divide-x divide-[#f1f5f9] flex-1">
+                                    <div className="p-4 flex flex-col gap-2 overflow-y-auto custom-scrollbar">
+                                        <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wide border-b border-blue-100 pb-1 mb-1">BỮA TRƯA</h3>
+                                        <ul className="space-y-1.5">
+                                            {tomorrowLunch?.menuItems && tomorrowLunch.menuItems.length > 0 ? tomorrowLunch.menuItems.map((item, idx) => (
+                                                <li key={idx} className="text-sm font-medium text-[#334155] flex items-start gap-2">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-200 mt-1.5 shrink-0"></span>
+                                                    {item.name}
+                                                </li>
+                                            )) : (
+                                                <li className="text-sm text-slate-400 italic">Trống</li>
+                                            )}
+                                        </ul>
+                                    </div>
+                                    <div className="p-4 flex flex-col gap-2 overflow-y-auto custom-scrollbar">
+                                        <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wide border-b border-blue-100 pb-1 mb-1">BỮA TỐI</h3>
+                                        <ul className="space-y-1.5">
+                                            {tomorrowDinner?.menuItems && tomorrowDinner.menuItems.length > 0 ? tomorrowDinner.menuItems.map((item, idx) => (
+                                                <li key={idx} className="text-sm font-medium text-[#334155] flex items-start gap-2">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-200 mt-1.5 shrink-0"></span>
+                                                    {item.name}
+                                                </li>
+                                            )) : (
+                                                <li className="text-sm text-slate-400 italic">Trống</li>
+                                            )}
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
                     </div>
 
-                    {/* RIGHT COLUMN (32% approx) */}
-                    <div className="col-span-12 lg:col-span-4 flex flex-col gap-4">
+                    {/* RIGHT COLUMN (33% approx) */}
+                    <div className="col-span-12 lg:col-span-3 flex flex-col gap-4">
 
                         {/* 4.1: TÌNH HÌNH CHECK-IN */}
-                        <div className="bg-white rounded-lg border border-[#e5e7eb] shadow-xs p-5 flex flex-col gap-4">
-                            <h2 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">TÌNH HÌNH CHECK-IN</h2>
+                        <div className="bg-white rounded-lg border border-[#e5e7eb] shadow-xs p-5 flex flex-col gap-4 h-[140px] justify-center">
+                            <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider">TÌNH HÌNH CHECK-IN</h2>
                             <div className="flex justify-between items-end">
                                 <div className="flex items-baseline gap-1">
-                                    <span className="text-5xl font-bold text-[#E11D2E]">{totalCheckins}</span>
+                                    <span className="text-6xl font-bold text-[#E11D2E]">{totalCheckins}</span>
                                     <span className="text-xl font-bold text-slate-300">/ {totalRegistered}</span>
                                 </div>
                                 <div className="text-right">
@@ -213,24 +364,30 @@ export const CanteenBoardContent: React.FC<CanteenBoardContentProps> = ({ curren
                             </div>
                         </div>
 
-                        {/* 4.2: LỊCH SỬ CHECK-IN */}
-                        <div className="bg-white rounded-lg border border-[#e5e7eb] shadow-xs flex flex-col flex-1">
-                            <div className="px-4 py-3 border-b border-[#f1f5f9] flex items-center justify-between">
+                        {/* 4.2: LỊCH SỬ CHECK-IN (Expanded) */}
+                        <div className="bg-white rounded-lg border border-[#e5e7eb] shadow-xs flex flex-col flex-1 h-[424px]">
+                            <div className="px-5 py-4 border-b border-[#f1f5f9] flex items-center justify-between bg-slate-50/50">
                                 <div className="flex items-center gap-2">
                                     <HistoryIcon />
                                     <h2 className="text-sm font-bold text-[#1e293b] uppercase">LỊCH SỬ CHECK-IN</h2>
                                 </div>
-                                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Live</span>
+                                    <div className="relative flex h-2 w-2">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="flex flex-col">
+                            <div className="flex flex-col flex-1 overflow-hidden">
                                 <div className="grid grid-cols-12 bg-[#f8fafc] px-4 py-2 border-b border-[#f1f5f9]">
                                     <div className="col-span-5 text-[10px] font-bold text-slate-400 uppercase">NHÂN VIÊN</div>
                                     <div className="col-span-4 text-[10px] font-bold text-slate-400 uppercase text-center">MNV/LOẠI</div>
                                     <div className="col-span-3 text-[10px] font-bold text-slate-400 uppercase text-right">GIỜ</div>
                                 </div>
-                                <div className="divide-y divide-[#f1f5f9] overflow-y-auto max-h-[300px]">
+                                <div className="divide-y divide-[#f1f5f9] overflow-y-auto flex-1 custom-scrollbar">
                                     {recentHistory.length > 0 ? recentHistory.map((checkin, idx) => (
-                                        <div key={idx} className="grid grid-cols-12 px-4 py-3 animate-in fade-in slide-in-from-right duration-500 text-xs font-black">
+                                        <div key={idx} className="grid grid-cols-12 px-4 py-3 animate-in fade-in slide-in-from-right duration-500 text-xs font-black hover:bg-slate-50 transition-colors">
                                             <div className="col-span-5 text-[#334155] uppercase truncate pr-2">
                                                 {checkin.employee?.fullName || checkin.guest?.fullName || 'Khách'}
                                             </div>
@@ -242,8 +399,11 @@ export const CanteenBoardContent: React.FC<CanteenBoardContentProps> = ({ curren
                                             </div>
                                         </div>
                                     )) : (
-                                        <div className="p-10 text-center opacity-20">
-                                            <p className="text-xs font-bold uppercase tracking-widest">Đang chờ...</p>
+                                        <div className="h-full flex flex-col items-center justify-center opacity-20 pb-10">
+                                            <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mb-2">
+                                                <HistoryIcon />
+                                            </div>
+                                            <p className="text-xs font-bold uppercase tracking-widest">Chưa có lượt check-in</p>
                                         </div>
                                     )}
                                 </div>
@@ -273,10 +433,10 @@ export const CanteenBoardContent: React.FC<CanteenBoardContentProps> = ({ curren
                                         <tbody className="font-bold text-[#334155]">
                                             {leftIngredients.map((item, idx) => (
                                                 <tr key={idx}>
-                                                    <td className="py-2.5 px-1 truncate max-w-[120px]">{item.name}</td>
-                                                    <td className="py-2.5 px-1 text-center text-slate-400">{item.quantity} {item.unit}</td>
-                                                    <td className="py-2.5 px-1 text-right text-slate-400">{item.unitPrice.toLocaleString()}</td>
-                                                    <td className="py-2.5 px-1 text-right text-[#1e293b]">{item.totalPrice.toLocaleString()}</td>
+                                                    <td className="py-2.5 px-2 truncate max-w-[180px]">{item.name}</td>
+                                                    <td className="py-2.5 px-2 text-center text-slate-400">{item.quantity} {item.unit}</td>
+                                                    <td className="py-2.5 px-2 text-right text-slate-400">{item.unitPrice.toLocaleString()}</td>
+                                                    <td className="py-2.5 px-2 text-right text-[#1e293b]">{item.totalPrice.toLocaleString()}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -328,6 +488,13 @@ export const CanteenBoardContent: React.FC<CanteenBoardContentProps> = ({ curren
                     </div>
                 </div>
             </div>
+
+            {/* Image Preview Modal */}
+            <ImagePreviewModal
+                isOpen={!!previewImage}
+                imageUrl={previewImage || ''}
+                onClose={() => setPreviewImage(null)}
+            />
         </div>
     );
 };

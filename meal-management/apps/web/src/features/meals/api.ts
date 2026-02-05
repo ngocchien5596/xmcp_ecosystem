@@ -11,8 +11,24 @@ export interface MealEvent {
     _count?: {
         registrations: number;
         guests: number;
+        reviews: number;
     };
     menuItems?: MenuItem[];
+    reviews?: MealReview[];
+}
+
+export interface MealReview {
+    id: string;
+    mealEventId: string;
+    employeeId: string;
+    comment: string;
+    images?: any;
+    isAnonymous: boolean;
+    createdAt: string;
+    employee?: {
+        fullName: string;
+        employeeCode: string;
+    };
 }
 
 export interface Ingredient {
@@ -67,6 +83,7 @@ export interface MealDetail extends MealEvent {
     guests: Guest[];
     registrations: Registration[];
     checkins: CheckinLog[];
+    reviews: MealReview[];
 }
 
 export const mealsApi = {

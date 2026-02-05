@@ -78,6 +78,12 @@ const SettingsIcon = ({ className = "w-[18px] h-[18px]" }: { className?: string 
     </svg>
 );
 
+const StarIcon = ({ className = "w-[18px] h-[18px]" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+);
+
 interface MenuItem {
     key: string;
     label: string;
@@ -93,11 +99,12 @@ const menuItems: MenuItem[] = [
     { key: 'accounts', label: 'Cấp tài khoản', href: '/accounts', icon: IdCardIcon, roles: ['HR', 'ADMIN_SYSTEM'] },
     { key: 'config', label: 'Cấu hình hệ thống', href: '/config', icon: SettingsIcon, roles: ['ADMIN_SYSTEM'] },
     { key: 'myqr', label: 'Mã QR của tôi', href: '/my-qr', icon: QRCodeIcon },
+    { key: 'review', label: 'Đánh giá bữa ăn', href: '#', icon: StarIcon },
     { key: 'reports', label: 'Báo cáo', href: '/reports', icon: ReportIcon, roles: ['ADMIN_KITCHEN', 'HR', 'ADMIN_SYSTEM'] },
     { key: 'password', label: 'Đổi mật khẩu', href: '/change-password', icon: LockIcon },
 ];
 
-export function LeftMenu({ onScanClick, userRole }: { onScanClick?: () => void; userRole?: string }) {
+export function LeftMenu({ onScanClick, onReviewClick, userRole }: { onScanClick?: () => void; onReviewClick?: () => void; userRole?: string }) {
     const pathname = usePathname();
 
     const isActive = (href: string) => {
@@ -136,6 +143,18 @@ export function LeftMenu({ onScanClick, userRole }: { onScanClick?: () => void; 
                             <button
                                 key={item.key}
                                 onClick={onScanClick}
+                                className="w-full text-left"
+                            >
+                                {content}
+                            </button>
+                        );
+                    }
+
+                    if (item.key === 'review' && onReviewClick) {
+                        return (
+                            <button
+                                key={item.key}
+                                onClick={onReviewClick}
                                 className="w-full text-left"
                             >
                                 {content}

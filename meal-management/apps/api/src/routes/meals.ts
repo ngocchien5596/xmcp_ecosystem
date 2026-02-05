@@ -144,6 +144,24 @@ router.get('/:id', authenticate, authorize('ADMIN_KITCHEN', 'ADMIN_SYSTEM'), asy
                 ingredients: true,
                 menuItems: true,
                 guests: true,
+                _count: {
+                    select: {
+                        reviews: true
+                    }
+                },
+                reviews: {
+                    include: {
+                        employee: {
+                            select: {
+                                fullName: true,
+                                employeeCode: true
+                            }
+                        }
+                    },
+                    orderBy: {
+                        createdAt: 'desc'
+                    }
+                },
                 checkins: {
                     include: {
                         employee: {

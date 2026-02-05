@@ -65,6 +65,7 @@ model Employee {
   account       Account?
   registrations Registration[]
   checkins      CheckinLog[]
+  reviews       MealReview[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 }
@@ -98,6 +99,7 @@ model MealEvent {
   guests        Guest[]
   ingredients   Ingredient[]
   menuItems     MenuItem[]
+  reviews       MealReview[]
   createdBy     String?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -165,6 +167,21 @@ model MenuItem {
   mealEventId String
   name        String
   createdAt   DateTime  @default(now())
+}
+
+model MealReview {
+  id          String    @id @default(cuid())
+  mealEvent   MealEvent @relation(fields: [mealEventId], references: [id])
+  mealEventId String
+  employee    Employee  @relation(fields: [employeeId], references: [id])
+  employeeId  String
+  comment     String    @db.Text
+  images      Json?     // Array of image URLs or full objects
+  isAnonymous Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([mealEventId])
 }
 
 model SystemConfig {

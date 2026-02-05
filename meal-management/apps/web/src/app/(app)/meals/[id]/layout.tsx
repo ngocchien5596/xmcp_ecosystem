@@ -100,6 +100,12 @@ const MonitorIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
     </svg>
 );
 
+const StarIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+    </svg>
+);
+
 export default function MealDetailLayout({
     children,
     params,
@@ -280,6 +286,7 @@ export default function MealDetailLayout({
         { key: 'staff', label: 'DS nhân viên', href: `${baseUrl}/staff`, icon: UsersIcon, badge: (meal as MealDetail)?.registrations?.filter((r: any) => !r.isCancelled).length || 0 },
         { key: 'guests', label: 'Khách', href: `${baseUrl}/guests`, icon: GuestIcon, badge: (meal as MealDetail)?.guests?.length || 0 },
         { key: 'checkins', label: 'Đã checkin', href: `${baseUrl}/checkins`, icon: CheckedInIcon, badge: (meal as MealDetail)?.checkins?.length || 0 },
+        { key: 'reviews', label: 'Đánh giá', href: `${baseUrl}/reviews`, icon: StarIcon, badge: (meal as any)?.['_count']?.reviews || 0 },
     ];
 
     if (isLoading) {

@@ -86,12 +86,12 @@ const prisma = new PrismaClient().$extends({
                         const newObj = { ...obj };
 
                         // Handle models with createdAt/updatedAt
-                        if (model && ['Department', 'Position', 'Employee', 'Account', 'MealEvent', 'Registration', 'Guest', 'Ingredient', 'MenuItem', 'SystemConfig'].includes(model)) {
+                        if (model && ['Department', 'Position', 'Employee', 'Account', 'MealEvent', 'Registration', 'Guest', 'Ingredient', 'MenuItem', 'SystemConfig', 'MealReview'].includes(model)) {
                             if (operation === 'create' || (operation === 'upsert' && obj === (args as any).create)) {
                                 if (newObj.createdAt === undefined) newObj.createdAt = now;
                             }
                         }
-                        if (model && ['Department', 'Position', 'Employee', 'Account', 'MealEvent', 'Registration', 'Ingredient', 'SystemConfig'].includes(model)) {
+                        if (model && ['Department', 'Position', 'Employee', 'Account', 'MealEvent', 'Registration', 'Ingredient', 'SystemConfig', 'MealReview'].includes(model)) {
                             if (newObj.updatedAt === undefined) newObj.updatedAt = now;
                         }
 

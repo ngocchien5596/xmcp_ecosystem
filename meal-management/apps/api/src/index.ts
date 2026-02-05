@@ -15,6 +15,9 @@ import checkinRoutes from './routes/checkin.js';
 import reportRoutes from './routes/reports.js';
 import configRoutes from './routes/config.js';
 import priceRoutes, { ensureLegacyPriceMigrated } from './routes/prices.js';
+import reviewRoutes from './routes/reviews.js';
+import uploadRoutes from './routes/upload.js';
+import path from 'path';
 
 // Import middleware
 import { errorHandler } from './middleware/errorHandler.js';
@@ -34,7 +37,9 @@ const io = new Server(httpServer, {
 app.set('io', io);
 
 // Middleware
-app.use(helmet());
+app.use(helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+}));
 app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:3000',
     credentials: true,
@@ -57,6 +62,14 @@ app.use('/api/checkin', checkinRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/config', configRoutes);
 app.use('/api/prices', priceRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/upload', uploadRoutes);
+
+// Serve uploads statically
+// Use process.cwd() because __dirname can be unpredictable with tsx/builds
+const uploadsPath = path.join(process.cwd(), 'uploads');
+console.log('📂 Serving static uploads from:', uploadsPath);
+app.use('/static/uploads', express.static(uploadsPath));
 
 // Run migration check on startup
 ensureLegacyPriceMigrated().catch(err => console.error('Migration failed:', err));
