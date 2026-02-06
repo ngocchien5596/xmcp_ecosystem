@@ -18,7 +18,7 @@ interface AppShellProps {
 export function AppShell({ children, user, userRole, onScanClick, onReviewClick }: AppShellProps) {
     return (
         <div className="min-h-screen bg-white flex flex-col">
-            <Header user={user} />
+            <Header user={user} userRole={userRole} />
             <div className="flex flex-1 relative">
                 {/* Desktop Sidebar - Hidden on Mobile */}
                 <div className="hidden lg:block h-full shrink-0">
