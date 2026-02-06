@@ -6,6 +6,7 @@ import { useMealDetail, useDeleteGuest, useAddGuest, useUpdateGuest } from '@/fe
 import { MealDetail, Guest } from '@/features/meals/api';
 import QRCode from 'qrcode';
 import toast from 'react-hot-toast';
+import { GuestImportExport } from '@/features/meals/components/GuestImportExport';
 
 const PlusIcon = () => (
     <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
@@ -156,9 +157,12 @@ export default function GuestsPage({ params }: { params: { id: string } }) {
                     <p className="text-[15px] text-gray-500 mt-1">Tổng cộng {guests.length} khách đăng ký suất ăn này</p>
                 </div>
                 {meal?.status !== 'COMPLETED' && (
-                    <CreateButton onClick={() => setIsAddModalOpen(true)}>
-                        THÊM KHÁCH MỜI
-                    </CreateButton>
+                    <div className="flex items-center gap-3">
+                        {meal && <GuestImportExport meal={meal} id={id} />}
+                        <CreateButton onClick={() => setIsAddModalOpen(true)}>
+                            THÊM KHÁCH MỜI
+                        </CreateButton>
+                    </div>
                 )}
             </div>
 

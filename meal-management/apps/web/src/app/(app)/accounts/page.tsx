@@ -9,6 +9,8 @@ import { useDepartments } from '@/features/system';
 import { useAuthStore } from '@/features/auth';
 import { ConfirmDialog } from '@/components/ui';
 import { formatDateTime } from '@/lib/utils/date';
+import { cn } from '@/lib/utils/cn';
+
 import {
     Users,
     Search,
@@ -21,9 +23,57 @@ import {
     Loader2,
     Building2,
     ShieldCheck,
-    Briefcase
+    Briefcase,
+    UserCheck,
+    UserX,
+    UserPlus
 } from 'lucide-react';
-import { cn } from '@/lib/utils/cn';
+
+const StatCard = ({
+    label,
+    value,
+    subValue,
+    icon: Icon,
+    color
+}: {
+    label: string,
+    value: string | number,
+    subValue?: string,
+    icon: any,
+    color: 'brand' | 'emerald' | 'rose' | 'amber'
+}) => {
+    const colorConfigs = {
+        emerald: "bg-emerald-50 text-emerald-600",
+        rose: "bg-rose-50 text-rose-600",
+        brand: "bg-brand-soft text-brand",
+        amber: "bg-amber-50 text-amber-600",
+    };
+
+    return (
+        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md">
+            <div className={cn(
+                "w-12 h-12 rounded-xl flex items-center justify-center shrink-0",
+                colorConfigs[color]
+            )}>
+                <Icon className="w-6 h-6" />
+            </div>
+            <div>
+                <p className="text-sm font-bold text-slate-500">{label}</p>
+                <div className="flex items-baseline gap-2">
+                    <h3 className={cn(
+                        "text-2xl font-black tracking-tight",
+                        color === 'rose' ? "text-rose-600" :
+                            color === 'emerald' ? "text-emerald-600" :
+                                color === 'amber' ? "text-amber-600" : "text-slate-900"
+                    )}>
+                        {value}
+                    </h3>
+                    {subValue && <span className="text-xs font-medium text-slate-400">{subValue}</span>}
+                </div>
+            </div>
+        </div>
+    );
+};
 
 export default function AccountManagementContent() {
     const { data: accounts, isLoading: isLoadingAccounts } = useAccounts();
@@ -109,17 +159,50 @@ export default function AccountManagementContent() {
                                 className="h-10 px-4 flex items-center gap-2 bg-white border border-vtborder rounded-xl text-sm font-bold text-vttext-secondary hover:bg-surface-2 hover:text-vttext-primary transition-all shadow-sm active:scale-95"
                             >
                                 <FileUp className="w-4 h-4" />
-                                Nhập Excel
+                                <span className="hidden sm:inline">Nhập Excel</span>
                             </Link>
                             <Link
                                 href="/accounts/create"
                                 className="h-10 px-4 flex items-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-brand/20 active:scale-95"
                             >
                                 <Plus className="w-4 h-4" />
-                                Thêm mới
+                                <span className="hidden sm:inline">Thêm mới</span>
                             </Link>
                         </div>
                     )}
+                </div>
+
+                {/* KPI Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <StatCard
+                        label="Tổng nhân sự"
+                        value={accounts?.length || 0}
+                        icon={Users}
+                        color="brand"
+                    />
+                    <StatCard
+                        label="Đang hoạt động"
+                        value={accounts?.filter(a => a.isActive).length || 0}
+                        icon={UserCheck}
+                        color="emerald"
+                    />
+                    <StatCard
+                        label="Ngưng hoạt động"
+                        value={accounts?.filter(a => !a.isActive).length || 0}
+                        icon={UserX}
+                        color="rose"
+                    />
+                    <StatCard
+                        label="Mới tháng này"
+                        value={accounts?.filter(a => {
+                            if (!a.createdAt) return false;
+                            const d = new Date(a.createdAt);
+                            const now = new Date();
+                            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                        }).length || 0}
+                        icon={UserPlus}
+                        color="amber"
+                    />
                 </div>
 
 
