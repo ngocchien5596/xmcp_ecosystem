@@ -271,10 +271,7 @@ export default function ReportPage() {
                                 </div>
                             </div>
 
-                            <button className="h-10 px-4 flex items-center justify-center gap-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-                                <FilterIcon className="w-4 h-4" />
-                                Bộ lọc
-                            </button>
+
                         </div>
                     </div>
 
@@ -296,13 +293,13 @@ export default function ReportPage() {
                                     <th className="py-4 px-6 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Đã ăn/Đã đăng ký</th>
                                     <th className="py-4 px-6 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">Bỏ lỡ</th>
                                     <th className="py-4 px-6 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Tổng tiền</th>
-                                    <th className="py-4 px-6 w-[50px]"></th>
+
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
                                 {paginatedItems.length === 0 && !isLoading ? (
                                     <tr>
-                                        <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
+                                        <td colSpan={7} className="py-12 text-center text-slate-400 font-medium">
                                             Không có dữ liệu cho giai đoạn này
                                         </td>
                                     </tr>
@@ -349,11 +346,7 @@ export default function ReportPage() {
                                             <td className="py-4 px-6 text-right">
                                                 <span className="text-sm font-bold text-emerald-600">{formatCurrency(item.total)} ₫</span>
                                             </td>
-                                            <td className="py-4 px-6 text-right">
-                                                <button className="opacity-0 group-hover:opacity-100 p-2 hover:bg-surface-2 rounded-lg transition-all text-vttext-muted hover:text-brand">
-                                                    <DownloadIcon className="w-4 h-4" />
-                                                </button>
-                                            </td>
+
                                         </tr>
                                     ))
                                 )}
